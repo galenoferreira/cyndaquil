@@ -102,8 +102,8 @@ pub const LAYOUT_MOVING: u16 = 255;
 pub static WRITABLE: [Range<u32>; 3] =
     [LAYOUT_HEADER.start..CALIBRATION.start, CALIBRATION.end..BOOT_FONTS.start, BOOT_FONTS.end..UPDATE_AREA.start];
 
-/// The data range the link's raw data reads cover (LINK-59): the whole chip below the update area, calibration
-/// included (read only; a backup has it).
+/// The data range the link's raw data reads cover (LINK-59): the whole chip below the update area, less calibration
+/// (`link::data::allowed` refuses it for reads and writes; a backup reads it through the backup reader).
 pub const DATA: Range<u32> = 0..UPDATE_AREA.start;
 
 /// Every region in address order, with its name as the developer page and the build report show it.
