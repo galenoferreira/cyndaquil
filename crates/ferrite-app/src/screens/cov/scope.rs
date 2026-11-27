@@ -106,14 +106,14 @@ fn trigger_logs() {
     assert_eq!(sc(&t).listen, 0);
 }
 
-/// SCOPE-6: the waterfall paints one row a sweep in the levels' colours.
+/// SCOPE-6: the waterfall paints one row a sweep in the levels' colours, on by default.
 #[test]
 fn waterfall_rows() {
     let mut t = open();
-    t.app.set.scope_wf = true;
+    assert!(t.app.set.scope_wf, "on by default");
     sweep(&mut t, 3, 200, 1, false);
-    assert!(t.px(184, 220, scope::heat(40)) > 0, "the noise's colour");
-    assert!(t.px(184, 220, scope::heat(200)) > 0, "the peak's colour");
+    assert!(t.px(144, 222, scope::heat(40)) > 0, "the noise's colour");
+    assert!(t.px(144, 222, scope::heat(200)) > 0, "the peak's colour");
     sweep(&mut t, 3, 200, 2, false);
     let colours: std::collections::BTreeSet<u16> = (0..=255u8).step_by(8).map(scope::heat).collect();
     assert!(colours.len() >= 5, "dark blue through teal and green to amber: {colours:?}");
@@ -128,4 +128,26 @@ fn step_labels() {
         scope::khz(f, &mut b);
         assert_eq!(b.as_bytes(), want.as_bytes(), "{f}");
     }
+}
+
+/// SCOPE-6: with the waterfall on, the graph is drawn shorter and the waterfall fills 26 rows down to the box;
+/// off, the graph is full height and nothing is painted under its labels.
+#[test]
+fn waterfall_layout() {
+    let blue = ferrite_ui::gfx::rgb565(0x4D, 0x80, 0xC0);
+    let mut t = open();
+    // 26 sweeps fill every row but the dark one ahead of the newest.
+    for k in 1..=26 {
+        sweep(&mut t, 3, 200, k, false);
+    }
+    assert!(t.px(214, 222, scope::heat(40)) > 0, "the bottom rows painted, down to the box");
+    assert_eq!(t.px(124, 162, blue), 0, "no bar under the shorter graph's base");
+    assert!(t.px(50, 122, blue) > 0, "the bars in the shorter graph");
+    t.app.set.scope_wf = false;
+    sweep(&mut t, 3, 200, 27, false);
+    assert!(t.px(124, 162, blue) > 0, "off: the bars full height again");
+    assert_eq!(t.px(164, 222, scope::heat(40)), 0, "off: the waterfall cleared");
+    t.app.set.scope_wf = true;
+    sweep(&mut t, 3, 200, 28, false);
+    assert_eq!(t.px(124, 140, blue), 0, "on again: the graph shorter");
 }
