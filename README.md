@@ -33,7 +33,7 @@ Todo o resto (slots A/B/C, canais e zonas, APRS, FM, HF, GPS, alertas de tempo, 
 1. **Faça o backup completo do rádio** antes de tudo. O jeito mais simples é o
    [Ferrite Console](https://github.com/FerriteFW/console/releases) (Install faz o backup primeiro e só segue depois
    que você salva o arquivo). Guarde esse arquivo: é a sua volta ao firmware de fábrica.
-2. Baixe o `cyndaquil-VERSÃO.ffw` em Releases.
+2. Baixe o `cyndaquil-VERSÃO.ffw` em [Releases](https://github.com/galenoferreira/cyndaquil/releases).
 3. No Ferrite Console: **Install › Advanced** (ou Firmware Update), marque **"Allow unsigned files"** e escolha o
    arquivo. Pelo cabo, com o backup: `.venv/bin/python tools/flash.py PORTA cyndaquil-VERSÃO.ffw --backup backup.bin --dev-unsigned`.
 4. O About (MENU 0 9 8) mostra `Cyndaquil VERSÃO` e "Unofficial build".
