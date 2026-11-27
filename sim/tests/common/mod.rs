@@ -288,6 +288,7 @@ fn event(s: &str) -> Event {
     match s.to_ascii_lowercase().as_str() {
         "message" => Event::Message,
         "alert" => Event::Alert,
+        "dsc" => Event::DscDistress,
         "gps" => Event::Gps,
         "bluetooth" => Event::Bluetooth,
         "battery" => Event::Battery,

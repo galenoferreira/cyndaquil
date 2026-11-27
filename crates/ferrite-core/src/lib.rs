@@ -66,6 +66,8 @@ pub mod softsq;
 pub mod sstv;
 /// The SSTV codec, for the App and the firmware.
 pub use usstv;
+/// The marine DSC call fields, for the App (DSC calls into the event log).
+pub use udsc;
 pub mod aprssq;
 pub mod sqcal;
 pub mod sweephold;

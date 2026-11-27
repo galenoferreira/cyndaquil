@@ -90,6 +90,17 @@ pub struct AcarsFrame {
 pub static ACARS_RX: Channel<M, AcarsFrame, 2> = Channel::new();
 /// Pages heard, to the UI task (DEC-7): two deep, 144 B.
 pub static PAGES: Channel<M, Page, 2> = Channel::new();
+/// The longest DSC call kept, in symbols (format specifier to EOS): a distress relay is 25.
+pub const DSC_MAX: usize = 32;
+/// A DSC call heard (0 4 6): its symbols, and the slot whose audio it came in on (`NO_SLOT` when not known).
+#[derive(Clone, Copy)]
+pub struct DscHeard {
+    pub len: u8,
+    pub s: [u8; DSC_MAX],
+    pub slot: u8,
+}
+/// DSC calls heard, to the UI task: two deep, 68 B (a distress alert is sent five times; repeats are the same call).
+pub static DSC_RX: Channel<M, DscHeard, 2> = Channel::new();
 /// LINK-13.4: blocks made; dropped (the queue below full: the cable's ring had no room for 128 ms); and the times
 /// a block waited (the ring full, or a thread-mode writer mid-frame). The readback's `audio` line.
 pub static AUDIO_MADE: AtomicU32 = AtomicU32::new(0);
@@ -359,7 +370,18 @@ fn feed(slot: &mut Decoder, x: &[i16], level: u16, heard: &mut bool, since_cap: 
             if m.addresses { &MISSED } else { &NOISE }.fetch_add(1, Relaxed);
             let _ = APRS_RX.try_send(Heard::Miss(*m, level)); // only for the log: a full queue skips it
         }
-        Found::Call(_) => {} // DSC: roadmap 6c
+        Found::Call(c) => {
+            // DSC (0 4 6): only a call whose ECC matched; the UI task parses it.
+            if c.ecc_ok {
+                let n = c.symbols.len().min(DSC_MAX);
+                let mut h = DscHeard { len: n as u8, s: [0; DSC_MAX], slot: ferrite_core::rxaudio::unpack_source(crate::chan::AUDIO_SRC.load(Relaxed)).0 };
+                h.s[..n].copy_from_slice(&c.symbols[..n]);
+                FRAMES.fetch_add(1, Relaxed);
+                if DSC_RX.try_send(h).is_err() {
+                    DROPPED.fetch_add(1, Relaxed);
+                }
+            }
+        }
         Found::SstvStart(_) | Found::SstvLine(..) | Found::SstvEnd(_) => sstv_found(f),
         Found::Acars(b) => {
             FRAMES.fetch_add(1, Relaxed);

@@ -184,6 +184,10 @@ pub struct FakeRadio {
 }
 
 /// The fake decoder's warning, heard 8 s after a slot settles on a weather channel (162.400-162.550 MHz).
+/// A DSC distress alert (ITU-R M.493 format 112, the symbols the decoder hands on): MMSI 235012340, person
+/// overboard at 51 30N 000 07W, 12:34 UTC. Y in the window: as if heard on slot A on channel 70.
+pub const DSC_DISTRESS: [u8; 17] = [112, 112, 23, 50, 12, 34, 0, 110, 15, 13, 0, 0, 7, 12, 34, 100, 127];
+
 pub const SAME_HEADER: &[u8] = b"ZCZC-WXR-SVR-024031-024033+0045-2761828-KLWX/NWS-";
 
 impl FakeRadio {
