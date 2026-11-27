@@ -18,7 +18,7 @@ fn no_parts_every_fallback() {
     assert!(!ferrite_app::words::quick(0).is_empty() && ferrite_app::words::short(b"thanks").is_some());
     let mut r = Radio::new();
     r.menu("0 1").expect_text("Watch").expect_no_text("Which slots are heard besides the active one.");
-    r.menu("0 9").type_("8").press(ferrite_core::keys::Key::Left).expect_text("0 of 4").expect_text("Text pack missing");
+    r.menu("0 9").type_("8").press(ferrite_core::keys::Key::Left).expect_text("0 of 3").expect_text("Text pack missing");
     r.menu("0 9").type_("8").expect_text("PolyForm Noncommercial"); // About's licence: the MCU's flash (SELF-10)
     // The terminal: the plain command line, `help` saying the pack is missing, a refusal's fallback.
     r.sim.term_feed(b"\r");
@@ -37,12 +37,12 @@ fn no_parts_every_fallback() {
     r.wait(400);
     let s = String::from_utf8_lossy(&r.sim.term_take()).to_string();
     assert!(s.contains("0 7 1 Theme"), "commands still answer: {s:?}");
-    // The boot screen: the wordmark, no logo (the logo's square is the background).
+    // The boot screen: the wordmark and Cyndaquil's icon (built in: it needs no part).
     let checks = [ferrite_ui::boot::Check { label: "MCU", value: "", state: ferrite_ui::boot::State::Ok }];
     let info = ferrite_ui::boot::BootInfo { version: "v0", callsign: None, line: None, owner: None, checks: &checks, note: None };
     let mut fb = FrameBuffer::new();
     ferrite_ui::boot::draw(&mut fb, &info);
     let bg = fb.at(2, 40);
-    assert!((64..176).all(|x| (28..140).all(|y| fb.at(x, y) == bg)), "no logo");
+    assert!((64..176).any(|x| (28..140).any(|y| fb.at(x, y) == ferrite_ui::icon::PALETTE[3])), "the icon");
     assert!((60..180).any(|x| (150..190).any(|y| fb.at(x, y) != bg)), "the wordmark");
 }

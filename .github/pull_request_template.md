@@ -1,13 +1,17 @@
-<!-- Thanks for the pull request. Please read CONTRIBUTING.md first: an issue is often the faster way in. -->
+<!-- Obrigado! Leia CONTRIBUTING.md antes. -->
 
-## What and why
+## O que e por quê
 
-<!-- What this changes, and the issue it fixes or the idea it builds (#123). -->
+<!-- O que muda, e o issue que resolve (#123). -->
 
-## Tested
+## Testado
 
-<!-- How you checked it: tests run, on a radio (which build), in the simulator or browser. -->
+<!-- Como verificou: just test, just lint, o simulador, ou um rádio e qual build. -->
 
-## Contributor agreement
+## Ferrite
 
-- [ ] I have read [CLA.md](https://github.com/FerriteFW/ferrite/blob/main/CLA.md) and agree to it for this and all my contributions to the project (Ferrite, Ferrite Console, the manual and the website). My name (or the name I'm credited under) for `CLA-SIGNED.md`:
+- [ ] Esta mudança também vale para o Ferrite (se sim, link para o issue aberto lá):
+
+## Licença
+
+- [ ] Nada aqui vem do firmware de fábrica, do patch SSB ou de código GPL, e posso contribuir sob a PolyForm Noncommercial 1.0.0 (LICENSE.md).

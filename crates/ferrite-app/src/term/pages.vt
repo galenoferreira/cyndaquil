@@ -82,7 +82,7 @@ const FLAG_PRIORITY 0x80
 
 # The top line (TERM-11): firmware, callsign and model; the link in the middle; the clock at the right.
 : top
-  rev " Ferrite " version hascall if "   " callsign then "   RT-950 Pro"
+  rev " Cyndaquil " version hascall if "   " callsign then "   RT-950 Pro"
   bt if cols 14 - 2 / 8 + at "bluetooth 9600" else cols 12 - 2 / 8 + at "cable 115200" then
   cols 7 - at clock dup 0 < if drop "--:--" else dup 60 / 24 mod 2 .z ":" 60 mod 2 .z then fill ;
 

@@ -274,7 +274,7 @@ fn auto_starts_on_enter_with_the_banner() {
     assert_eq!(r.term.page(), Page::Splash);
     assert!(r.vt.asked_size, "asks the terminal's size (TERM-15)");
     let top = r.vt.line(0);
-    assert!(top.starts_with(" Ferrite 0.9.8") && top.contains("RT-950 Pro") && top.contains("cable 115200"), "{top}");
+    assert!(top.starts_with(" Cyndaquil 0.9.8") && top.contains("RT-950 Pro") && top.contains("cable 115200"), "{top}");
     assert!(top.ends_with("14:32"), "the clock at the far right: {top}");
     assert!(r.vt.rev[0].iter().all(|&v| v), "the top line is reverse video, full width");
     assert!(r.vt.has("FERRITE 0.9.8 - free firmware for the RT-950 Pro"));

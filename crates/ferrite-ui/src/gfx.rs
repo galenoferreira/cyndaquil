@@ -527,8 +527,8 @@ mod tests {
         let d: [u32; 7] = core::array::from_fn(|i| b"146.520"[i] as u32);
         text_like_reference(b"146.520", &d, &DIG_46, 1);
         text_like_reference(b"146.520", &d, &DIG_28, 5);
-        let wm: [u32; 7] = core::array::from_fn(|i| b"FERRITE"[i] as u32);
-        text_like_reference(b"FERRITE", &wm, &WORD_40, 30);
+        let wm: [u32; 9] = core::array::from_fn(|i| b"CYNDAQUIL"[i] as u32);
+        text_like_reference(b"CYNDAQUIL", &wm, &WORD_40, 10);
         // past the characters that keep their place: same pixels, decoded from the top
         let long = [b'8'; RLE_CHARS + 3];
         let lc = [b'8' as u32; RLE_CHARS + 3];

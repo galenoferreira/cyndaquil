@@ -1,66 +1,70 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/ferrite-lockup-dark.svg">
-    <img alt="Ferrite" src="assets/logo/ferrite-lockup-light.svg" width="420">
-  </picture>
-</p>
+<p align="center"><img alt="Cyndaquil" src="docs/cyndaquil-icon.png" width="160"></p>
 
-<p align="center"><b>Free firmware for the Radtel RT-950 Pro</b>, source public.</p>
-<p align="center"><a href="https://www.radtels.com/products/radtel-rt-950-pro-27mhz-tx-rx-10w-walkie-talkie-am-fm-usb-lsb-cw-receive-gps-aprs-wireless-bluetooth-phone-programming-noaa-two-way-radio?ref=FERRITEFW&variant=44669996794064">Get the RT-950 Pro from Radtel</a> · <a href="https://discord.gg/fYygBVD2Kx">Discord</a></p>
+<h1 align="center">Cyndaquil</h1>
 
-> **Status: 0.9, the first public release.** Ferrite runs every day on our own radios, transmit included. Expect
-> rough edges, and keep your backup.
+<p align="center"><b>Firmware livre para o Radtel RT-950 Pro</b>, feito a partir do <a href="https://github.com/FerriteFW/ferrite">Ferrite</a>.</p>
 
-## Start here: use Ferrite on your radio
+> **Build não oficial.** Cyndaquil é um fork do Ferrite mantido por Galeno Garbe. Não é uma versão do Ferrite e
+> **não tem suporte do projeto Ferrite**: dúvidas e bugs do Cyndaquil vêm para este repositório, não para o Ferrite.
+> Guarde o seu backup.
 
-1. **Get Ferrite Console**, the companion app, from its [Releases page](https://github.com/FerriteFW/console/releases): the macOS `.dmg`, the Linux `.AppImage` or the Windows portable `.exe`.
-2. **Connect the radio** with its programming cable.
-3. **Open Install.** Console backs up the whole radio first and won't go on until you've saved that file. Then it installs Ferrite.
-4. **Read the user guide** for first-run setup, the keys and every feature.
+*English: Cyndaquil is an unofficial firmware for the Radtel RT-950 Pro, built from Ferrite and not supported by the
+Ferrite project. Issues for this build belong here.*
 
-Going back to stock: Console's Back to stock page puts your backup and the stock firmware back.
+## O que muda em relação ao Ferrite 0.9.8
 
-Help: the [Ferrite Discord](https://discord.gg/fYygBVD2Kx). Bugs: [GitHub issues](https://github.com/FerriteFW/ferrite/issues) (see CONTRIBUTING.md for what to send).
+- **Waterfall do band scope maior e com gradiente**: 26 linhas de histórico (antes 12), 16 tons de cor (de preto e
+  azul a amarelo e vermelho, de -130 a -40 dBm) e uma legenda de cores sob a escala. Ligado por padrão.
+- **Marine DSC (MENU 0 4 6)**: com um slot no canal 70 (156,525 MHz), as chamadas DSC entram no event log; um alerta
+  de socorro abre a tela **DSC DISTRESS** (natureza, posição, MMSI, hora UTC). Desligado por padrão.
+- **Identidade própria**: nome Cyndaquil no About, no boot, no terminal e no status APRS; ícone próprio no boot.
+- Pequenas correções de documentação e de CI.
 
-## What it does
+As correções que também servem ao Ferrite foram propostas a ele:
+[#291](https://github.com/FerriteFW/ferrite/issues/291),
+[#292](https://github.com/FerriteFW/ferrite/issues/292),
+[#295](https://github.com/FerriteFW/ferrite/issues/295).
 
-- Three slots, A, B and C: receive on two or three at once, each with its own frequency or channel.
-- Transmit on the tested bands: repeater offsets, tones, a crossband repeater, a timeout warning.
-- Channels and zones, scanning and a band scope.
-- APRS on the radio: beacons, messages with acks, stations heard, digipeating, FX.25, KISS over Bluetooth or the cable.
-- FM broadcast on any slot, HF receive (AM, SSB and CW), weather alerts (US and Canada), GPS.
-- Battery: the processor slows down when nothing needs it (idle current about 19 mA, down from 64).
+Todo o resto (slots A/B/C, canais e zonas, APRS, FM, HF, GPS, alertas de tempo, terminal) é o do Ferrite: veja o
+[guia do Ferrite](https://github.com/FerriteFW/docs) para o uso do rádio.
 
-## Releases
+## Instalar
 
-Each release is one update file, `ferrite-VERSION.ffw`: the firmware and its data, signed. Console checks the signature before installing anything.
+1. **Faça o backup completo do rádio** antes de tudo. O jeito mais simples é o
+   [Ferrite Console](https://github.com/FerriteFW/console/releases) (Install faz o backup primeiro e só segue depois
+   que você salva o arquivo). Guarde esse arquivo: é a sua volta ao firmware de fábrica.
+2. Baixe o `cyndaquil-VERSÃO.ffw` em Releases.
+3. No Ferrite Console: **Install › Advanced** (ou Firmware Update), marque **"Allow unsigned files"** e escolha o
+   arquivo. Pelo cabo, com o backup: `.venv/bin/python tools/flash.py PORTA cyndaquil-VERSÃO.ffw --backup backup.bin --dev-unsigned`.
+4. O About (MENU 0 9 8) mostra `Cyndaquil VERSÃO` e "Unofficial build".
 
-Releases also carry the build report (`build-report.html`: tests, flash and memory use), `SHA256SUMS` and its signature. To check by hand:
+Voltar ao firmware de fábrica: **Back to stock** no Ferrite Console, com o seu backup.
 
-```sh
-minisign -Vm SHA256SUMS -P RWQbhRdY9EcsW+Has6GdiIJMPCVPZltho1Lv4lkOpBYls0fxgxZ6Tvai
-```
+Os builds do Cyndaquil não são assinados pela chave do Ferrite; por isso o "Allow unsigned files".
 
-Ferrite's public key (ID `5B2C47F45817851B`) is also in [`minisign.pub`](minisign.pub).
+## Segurança
 
-## Safety
+Herdada do Ferrite: o transmissor é mantido desligado antes de tudo no power-on; a calibração de fábrica e a área de
+update do bootloader nunca são gravadas; os limites de transmissão (bandas, potência, timeout, bateria) são checados
+no próprio firmware.
 
-- At power-on the transmitter is held off before anything else runs. A fault returns the radio to that safe state.
-- Factory calibration and the bootloader's update area are never written.
-- Transmit limits (bands, power, timeout, battery) are checked in the firmware itself.
+## Desenvolvimento
 
-## For developers
+Build, testes e simulador: [DEVELOPING.md](DEVELOPING.md). Resumo: `just setup` uma vez, `just test`, `cargo simw`
+(o simulador abre em escala 2x; `cargo simw -- --scale 1` para o tamanho real), `just image tx` para a imagem.
 
-Building, testing, the code's layout and how to put your own build on a radio: [DEVELOPING.md](DEVELOPING.md). The commands: `just --list`; first time: `just setup`.
+## Contribuir
 
-## Contributing
+Issues e sugestões aqui no repositório: [CONTRIBUTING.md](CONTRIBUTING.md). Uma correção que também vale para o
+Ferrite deve ir também para ele, como issue, para que todos os usuários recebam.
 
-Issues are what help most: bugs, ideas, design suggestions and fixes. We'd rather have an issue than an AI-generated pull request: [CONTRIBUTING.md](CONTRIBUTING.md).
+## Licença e créditos
 
-## Licence
-
-[PolyForm Noncommercial 1.0.0](LICENSE.md): free for any noncommercial use. Selling Ferrite, shipping it on radios for sale or selling a service built on it needs a commercial licence. Copyright 2026 Alex Harvey.
-
-The firmware includes others' work under their own licences (Rust crates, fonts): [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
-
-The names "Ferrite", "Ferrite Console" and "Ferrite Pocket" and the logo are for FerriteFW's own releases: a changed build takes another name ([TRADEMARKS.md](TRADEMARKS.md)).
+- Código sob [PolyForm Noncommercial 1.0.0](LICENSE.md): uso **não comercial** apenas. Não venda o Cyndaquil, nem o
+  instale em rádios à venda.
+- `Required Notice: Copyright 2026 Alex Harvey (https://ferritefw.dev)`: o Ferrite, base deste firmware.
+- Mudanças do Cyndaquil: copyright 2026 Galeno Garbe, sob a mesma licença. Detalhes em [NOTICE.md](NOTICE.md).
+- Código de terceiros (crates, fontes): [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+- "Ferrite" e o logo do Ferrite são do FerriteFW ([TRADEMARKS.md](TRADEMARKS.md)); o Cyndaquil não usa o logo.
+- "Cyndaquil" é usado aqui só como nome deste projeto, sem relação com a Nintendo, a Game Freak ou The Pokémon
+  Company. O ícone é um desenho original.

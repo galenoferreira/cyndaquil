@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 pub fn bodies() -> Vec<(Kind, Vec<u8>)> {
     part::KINDS
         .iter()
+        .filter(|k| k.magic != *b"FLGO") // Cyndaquil packs no logo (`ferrite_ui::logo::present`)
         .map(|k| {
             let body = match &k.magic {
                 b"FTXT" => ferrite_app::text::BODY.to_vec(),

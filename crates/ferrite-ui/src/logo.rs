@@ -35,9 +35,10 @@ pub fn body() -> std::vec::Vec<u8> {
     v
 }
 
-/// Whether there is a logo to draw (a host with no reader set: the built-in masks).
+/// Whether there is a logo to draw. Cyndaquil draws no logo: the Ferrite logo is FerriteFW's (TRADEMARKS.md), so the boot screen shows the wordmark
+/// alone and no logo part is packed.
 pub fn present() -> bool {
-    (cfg!(not(target_os = "none")) && !part::has_reader()) || part::ok(&part::LOGO)
+    false
 }
 
 /// A mask's rows in turn, from the part (or the built-in masks).

@@ -1,4 +1,10 @@
-# Developing Ferrite
+# Developing Cyndaquil
+
+Cyndaquil is an unofficial fork of Ferrite: this guide is Ferrite's, and everything in it applies. The code keeps
+Ferrite's crate and file names (`ferrite-app`, `target/ferrite-tx.ffw`, ...) so the fork stays easy to compare and to
+send fixes upstream; only what users see says Cyndaquil. A release's update file is `just image tx`'s
+`target/ferrite-tx.ffw`, renamed `cyndaquil-VERSION.ffw`. The simulator's window opens at 2x (`--scale 1` for the
+radio's size).
 
 For people who want to build Ferrite, change it or read the code. Using it on a radio: [README.md](README.md).
 
@@ -111,4 +117,4 @@ Each piece of hardware has one owning task. Others send it commands; owners anno
 
 ## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). Contributions: see the CLA once the repo is public.
+[PolyForm Noncommercial 1.0.0](LICENSE.md), with the notices in [NOTICE.md](NOTICE.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).

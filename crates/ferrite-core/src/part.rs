@@ -150,13 +150,14 @@ fn index(kind: &Kind) -> usize {
     KINDS.iter().position(|k| k.magic == kind.magic).unwrap_or(0)
 }
 
-/// How many parts are good, of how many: a host build with no reader set has its own, all of them.
+/// How many parts are good, of how many: a host build with no reader set has its own, all of them. Cyndaquil packs
+/// no logo part (the Ferrite logo is FerriteFW's), so it isn't counted.
 pub fn count() -> (u32, u32) {
-    let all = KINDS.len() as u32;
+    let all = KINDS.len() as u32 - 1;
     if cfg!(not(target_os = "none")) && !has_reader() {
         return (all, all);
     }
-    (OK.load(Relaxed).count_ones(), all)
+    ((OK.load(Relaxed) & !(1 << index(&LOGO))).count_ones(), all)
 }
 
 /// Whether [`mount`] found the part good.

@@ -180,12 +180,15 @@ fn anim(lcd: &mut dyn Panel, t: u32) {
     if crate::logo::present() {
         // UPD-23: no logo part, the wordmark alone
         bootanim::logo(lcd, 64, 28, &Logo { bg, ring, wind, halo, peak: peak(LOGO_HALO) });
+    } else {
+        // Cyndaquil's icon (tools/mkicon.py): in over 400 ms, in the logo's square
+        crate::icon::draw(lcd, 64, 28, bg, level(ease(t, 400)));
     }
     if !flashed {
         return; // the wordmark's line stays as drawn: empty
     }
     // The wordmark in 90 ms from the flash, as the still screen places it (text4_aligned, centred on its ink).
-    let s = b"FERRITE";
+    let s = b"CYNDAQUIL";
     let w = text4_width(s, &WORD_40);
     let (l, r) = text4_ink(s, &WORD_40).unwrap_or((0, w));
     let x = 120 - (l + r) / 2;
@@ -203,6 +206,8 @@ fn still_logo(lcd: &mut dyn Panel) {
         let bg = map_bg(BG);
         let (ring, wind) = (ink_on(map(SUB), bg), ink_on(map(BLUE), bg));
         bootanim::logo(lcd, 64, 28, &Logo { bg, ring, wind: [(wind, 15); WINDINGS], halo: [bg; 16], peak: 0 });
+    } else {
+        crate::icon::draw(lcd, 64, 28, map_bg(BG), 15); // Cyndaquil's icon
     }
 }
 
@@ -223,7 +228,7 @@ fn paint_at(lcd: &mut impl Panel, b: &BootInfo, full: bool, t: Option<u32>) {
             anim(lcd, t);
         } else {
             still_logo(lcd);
-            lcd.text4_aligned(120, 188, Align::Center, b"FERRITE", &WORD_40, TEXT, BG);
+            lcd.text4_aligned(120, 188, Align::Center, b"CYNDAQUIL", &WORD_40, TEXT, BG);
         }
         lcd.text4_aligned(120, 209, Align::Center, b.version.as_bytes(), &UI_12, SUB, BG);
         if let Some(l) = b.line {
@@ -251,7 +256,7 @@ fn card(lcd: &mut impl Panel, b: &BootInfo, o: &Owner, done: i32, n: i32, full: 
         card_static(lcd, b, o);
     }
     // The bottom line: wordmark and version, the self-test on the right (the version gives way); the bar.
-    let x = 12 + crate::gfx::text4_width(b"FERRITE", &UI_12B);
+    let x = 12 + crate::gfx::text4_width(b"CYNDAQUIL", &UI_12B);
     // A slow step's note on the right (the version gives way); nothing while the start-up is quick (decision 215).
     let _ = (done, n);
     let status: &[u8] = b.note.unwrap_or(b"");
@@ -279,7 +284,7 @@ fn card_static(lcd: &mut impl Panel, b: &BootInfo, o: &Owner) {
             y += 17;
         }
     }
-    lcd.text4(12, 277, b"FERRITE", &UI_12B, TEXT, BG);
+    lcd.text4(12, 277, b"CYNDAQUIL", &UI_12B, TEXT, BG);
     hint_bar(lcd, &[("Any key", "skip"), ("", "Set in the web app")]);
 }
 
@@ -308,7 +313,7 @@ mod tests {
         draw(&mut fb, &b);
         assert!(count(&fb, 276, 298, RED) > 50, "the check's line in red");
         assert!((298..320).flat_map(|y| (0..240).map(move |x| (x, y))).any(|(x, y)| fb.at(x, y) != BG), "any key: continue");
-        assert!(count(&fb, 28, 140, BLUE) > 100, "the logo");
+        assert!(count(&fb, 28, 140, crate::icon::PALETTE[3]) > 100, "the icon");
     }
 
     /// BOOT-9.1: with every check fine, the logo screen's foot says "Press # for help" (a line of text there).
@@ -342,25 +347,6 @@ mod tests {
 
     fn shot(fb: &FrameBuffer, y0: i32, y1: i32) -> std::vec::Vec<u16> {
         fb.px[(y0 * 240) as usize..(y1 * 240) as usize].to_vec()
-    }
-
-    fn nib(raw: &[u8], i: usize) -> u8 {
-        if i.is_multiple_of(2) { raw[i / 2] >> 4 } else { raw[i / 2] & 15 }
-    }
-
-    /// The pixels of winding `k` off the ring (by the logo's masks) that differ from the ground.
-    fn lit(fb: &FrameBuffer, k: usize) -> usize {
-        let mut n = 0;
-        for row in 0..112 {
-            for col in 0..112 {
-                let i = (row * 112 + col) as usize;
-                let ours = nib(&LOGO112_WIND_RAW, i) >= 8 && nib(&LOGO112_RING_RAW, i) == 0;
-                if ours && bootanim::winding(2 * col + 1 - 112, 2 * row + 1 - 112) == k && fb.at(64 + col, 28 + row) != BG {
-                    n += 1;
-                }
-            }
-        }
-        n
     }
 
     /// BOOT-18.1: from [`ANIM_MS`] on, the animated screen is the still one, pixel for pixel, in every theme: the
@@ -407,32 +393,25 @@ mod tests {
         assert!(shot(&first, 0, NAME_Y.1).iter().all(|&c| c == BG), "no logo or wordmark yet");
     }
 
-    /// BOOT-18.1: the windings fill in turn, 25 ms apart from 100 ms, dim; the wordmark only from the flash.
+    /// BOOT-18.1 (Cyndaquil): the icon fades in over 400 ms, in the logo's square; the wordmark only from the flash.
     #[test]
-    fn the_windings_fill_in_turn() {
+    fn the_icon_fades_in() {
         let b = info(None, &[]);
-        let mut fb = FrameBuffer::new();
-        for k in 0..WINDINGS {
-            let t = FILL_AT + k as u32 * FILL_MS + 10;
-            draw_at(&mut fb, &b, t);
-            assert!(lit(&fb, k) > 50, "winding {k} filling at {t} ms");
-            if k + 1 < WINDINGS {
-                assert_eq!(lit(&fb, k + 1), 0, "winding {} not yet at {t} ms", k + 1);
-            }
-            assert!(shot(&fb, NAME_Y.0, NAME_Y.1).iter().all(|&c| c == BG), "no wordmark before the flash");
-        }
-        // Dim: at the end of the charge every winding is lit, but well under its full colour.
-        draw_at(&mut fb, &b, FLASH_AT - 1);
-        assert!((0..WINDINGS).all(|k| lit(&fb, k) > 50));
-        let mut sfb = FrameBuffer::new();
+        let (mut sfb, mut fb) = (FrameBuffer::new(), FrameBuffer::new());
         draw(&mut sfb, &b);
-        // The blue channel over the ground's, summed over the logo's square.
-        let blue = |f: &FrameBuffer| -> u32 { (28..140).flat_map(|y| (64..176).map(move |x| (x, y))).map(|(x, y)| ((f.at(x, y) & 31) - (BG & 31)) as u32).sum() };
-        assert!(blue(&fb) * 2 < blue(&sfb), "dim before the flash: {} against {}", blue(&fb), blue(&sfb));
+        let navy = crate::icon::PALETTE[3];
+        let full = count(&sfb, 28, 140, navy);
+        assert!(full > 1000, "the still screen's icon: {full} navy pixels");
+        draw_at(&mut fb, &b, 100);
+        assert_eq!(count(&fb, 28, 140, navy), 0, "fading: not yet its colour");
+        assert!(shot(&fb, 28, 140).iter().any(|&c| c != BG), "but there");
+        assert!(shot(&fb, NAME_Y.0, NAME_Y.1).iter().all(|&c| c == BG), "no wordmark before the flash");
+        draw_at(&mut fb, &b, 450);
+        assert_eq!(shot(&fb, 28, 140), shot(&sfb, 28, 140), "in full: as the still screen");
     }
 
-    /// BOOT-18.1: at the flash the logo and the wordmark light together, brighter than the still screen, with a
-    /// glow past the ring (where the still screen has the ground); it settles back by [`ANIM_MS`].
+    /// BOOT-18.1: at the flash the wordmark lights with a glow under it, faded out by the version's line
+    /// (Cyndaquil: no logo to light with it).
     #[test]
     fn the_flash_lights_logo_and_name_together() {
         let b = info(None, &[]);
@@ -440,16 +419,9 @@ mod tests {
         draw(&mut sfb, &b);
         draw_at(&mut fb, &b, FLASH_AT + 60);
         let red = |f: &FrameBuffer, y0: i32, y1: i32| -> u32 { (y0..y1).flat_map(|y| (0..240).map(move |x| (x, y))).map(|(x, y)| (f.at(x, y) >> 11) as u32).sum() };
-        assert!(red(&fb, 28, 140) > red(&sfb, 28, 140) + 1000, "the logo brighter than still");
         assert!(red(&fb, NAME_Y.0, NAME_Y.1) * 2 > red(&sfb, NAME_Y.0, NAME_Y.1), "the wordmark there");
-        assert_ne!(fb.at(120, 28 + 56 - 47), BG, "a glow above the ring");
-        assert_eq!(sfb.at(120, 28 + 56 - 47), BG);
         assert_ne!(fb.at(120, NAME_Y.1 - 8), BG, "a glow under the wordmark");
         assert_eq!(fb.at(120, NAME_Y.1 - 1), BG, "faded out by the version's line");
-        draw_at(&mut fb, &b, FLASH_AT + 400);
-        let mid = red(&fb, 28, 140);
-        draw_at(&mut fb, &b, FLASH_AT + 60);
-        assert!(mid < red(&fb, 28, 140), "settling");
     }
 
     /// BOOT-18.4: the owner card isn't animated: a frame draws nothing on it.
