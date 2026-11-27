@@ -374,6 +374,12 @@ impl View for Scope {
             w::field(lcd, 8, 74, base + 2, base + 18, base + 14, lo.as_bytes(), const { &w::st(&UI_12, SUB, BG, Align::Left) });
             w::field(lcd, 82, 76, base + 2, base + 18, base + 14, fq.as_bytes(), const { &w::st(&UI_12, BLUE, BG, Align::Center) });
             w::field(lcd, 158, 74, base + 2, base + 18, base + 14, hi.as_bytes(), const { &w::st(&UI_12, SUB, BG, Align::Right) });
+            // The waterfall's colour key under the labels: its 16 steps, low to high, 15 px each.
+            if wf {
+                for (k, &c) in HEAT.iter().enumerate() {
+                    lcd.fill(k as i32 * 15, base + 19, 15, 2, c);
+                }
+            }
         }
         // Bars, 40 px at a time (SCOPE-7): blank bars grey, the centre line blue, the marker amber, the bar being
         // listened to green, bars over the trigger red (SCOPE-8), the trigger line dashed red.
@@ -527,15 +533,30 @@ pub fn khz(f: u32, b: &mut Buf<40>) {
     }
 }
 
-/// Waterfall colour for a level: dark blue through teal and green to amber.
+/// The waterfall's 16 colours, low to high (SCOPE-6): near black through blue, cyan and green to yellow, orange
+/// and red. A named static: the waterfall and its key read it.
+pub static HEAT: [u16; 16] = [
+    rgb565(0x05, 0x0A, 0x1D),
+    rgb565(0x07, 0x10, 0x30),
+    rgb565(0x08, 0x16, 0x42),
+    rgb565(0x09, 0x1C, 0x55),
+    rgb565(0x0D, 0x30, 0x72),
+    rgb565(0x11, 0x48, 0x92),
+    rgb565(0x15, 0x64, 0xAC),
+    rgb565(0x1A, 0x8F, 0xB7),
+    rgb565(0x2A, 0xB2, 0xB0),
+    rgb565(0x4A, 0xC7, 0x8A),
+    rgb565(0x82, 0xD4, 0x68),
+    rgb565(0xD2, 0xDA, 0x48),
+    rgb565(0xF1, 0xC1, 0x35),
+    rgb565(0xF4, 0x96, 0x2A),
+    rgb565(0xEF, 0x69, 0x28),
+    rgb565(0xE6, 0x28, 0x28),
+];
+
+/// Waterfall colour for a level: one of [`HEAT`]'s 16 steps from -130 dBm (and blank) to -40 dBm and up.
 pub fn heat(v: u8) -> u16 {
-    match parts::level_h(v, 8) {
-        0 | 1 => rgb565(0x0F, 0x2A, 0x45),
-        2 => rgb565(0x1A, 0x55, 0x80),
-        3 | 4 => rgb565(0x2A, 0x9D, 0xA8),
-        5 | 6 => rgb565(0x5C, 0xD0, 0x9A),
-        _ => AMBER,
-    }
+    HEAT[(parts::level_h(v, 16) - 1).clamp(0, 15) as usize]
 }
 
 /// The home strip's bars (single + scope): 4 px each across 224 px.

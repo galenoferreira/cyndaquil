@@ -151,3 +151,29 @@ fn waterfall_layout() {
     sweep(&mut t, 3, 200, 28, false);
     assert_eq!(t.px(124, 140, blue), 0, "on again: the graph shorter");
 }
+
+/// SCOPE-6: the waterfall's colours: 16 steps across the levels (-130 to -40 dBm), darkest at the floor and red at
+/// the top, each step its own colour.
+#[test]
+fn waterfall_gradient() {
+    let colours: std::collections::BTreeSet<u16> = (0..=255u8).map(scope::heat).collect();
+    assert_eq!(colours.len(), 16, "16 steps");
+    assert_eq!(scope::heat(1), scope::heat(0), "the floor: the darkest step");
+    assert_eq!(scope::heat(255), scope::HEAT[15], "-40 dBm and up: the top step");
+    assert_eq!(scope::HEAT[15], ferrite_ui::gfx::rgb565(0xE6, 0x28, 0x28), "red at the top");
+    // Brighter as the level rises up to the yellow step (12); then orange to red.
+    let sum = |c: u16| ((c >> 11) * 8 + ((c >> 5) & 63) * 4 + (c & 31) * 8) as u32;
+    assert!(scope::HEAT[..12].windows(2).all(|w| sum(w[0]) < sum(w[1])), "darkest first");
+}
+
+/// SCOPE-6: with the waterfall on, a 2 px colour key under the scale's labels (the gradient, low to high, left to
+/// right); off, none.
+#[test]
+fn waterfall_key() {
+    let mut t = open();
+    sweep(&mut t, 3, 200, 1, false);
+    assert!(t.px(141, 143, scope::HEAT[0]) > 0 && t.px(141, 143, scope::HEAT[15]) > 0, "the key, both ends");
+    t.app.set.scope_wf = false;
+    sweep(&mut t, 3, 200, 2, false);
+    assert_eq!(t.px(141, 143, scope::HEAT[15]), 0, "off: no key");
+}
