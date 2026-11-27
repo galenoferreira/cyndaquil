@@ -48,7 +48,8 @@ enum Tx {
 }
 
 pub struct Aprs {
-    on: bool,
+    /// What the DSP task's decoder was last told to run (APRS first, then DSC: `App::decoder_kind`).
+    kind: DecoderKind,
     last_s: u32,
     tx: Tx,
     /// The frame being sent.
@@ -69,7 +70,7 @@ pub struct Aprs {
 impl Aprs {
     pub fn new() -> Self {
         let params = kiss::Params { tx_delay: TXDELAY_10MS, ..kiss::Params::default() };
-        Aprs { on: false, last_s: u32::MAX, tx: Tx::Idle, frame: Frame { len: 0, txdelay_10ms: 0, fx25: 0, level: 1, b: [0; FRAME_MAX] }, kiss: kiss::Decoder::new(), params, kiss_q: None, kiss_queued: false, kiss_at: 0, access: kiss::Access::default(), clear: ClearWait::default(), seed: 0x2545_F491 }
+        Aprs { kind: DecoderKind::Off, last_s: u32::MAX, tx: Tx::Idle, frame: Frame { len: 0, txdelay_10ms: 0, fx25: 0, level: 1, b: [0; FRAME_MAX] }, kiss: kiss::Decoder::new(), params, kiss_q: None, kiss_queued: false, kiss_at: 0, access: kiss::Access::default(), clear: ClearWait::default(), seed: 0x2545_F491 }
     }
 
     /// A byte from the KISS port, the cable or Bluetooth (KISS-6; TERM-2's route on the cable).
@@ -130,8 +131,9 @@ impl Aprs {
         if core::mem::take(&mut self.kiss_queued) {
             self.kiss_at = now_ms;
         }
-        if decode != self.on && DSP.try_send(DspCmd::Decoder(if decode { DecoderKind::Afsk } else { DecoderKind::Off })).is_ok() {
-            self.on = decode;
+        let kind = app.decoder_kind(decode); // the DSC decoder (0 4 6) when APRS doesn't want it
+        if kind != self.kind && DSP.try_send(DspCmd::Decoder(kind)).is_ok() {
+            self.kind = kind;
         }
         // Seconds since power-on from the 64-bit count, never going back: `now_ms / 1000` went back to 0 after 49.7
         // days, and our messages being tried (APRS-13.6), a digipeat waiting and the beacon's timer then waited

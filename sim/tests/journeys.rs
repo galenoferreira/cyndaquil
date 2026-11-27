@@ -255,6 +255,18 @@ fn same_alert_full_screen() {
     r.expect_screen("Alert").expect_text("WEATHER ALERT").expect_text("Severe thunderstorm");
 }
 
+/// Marine DSC (0 4 6): a distress alert heard is nothing while it is off; on, the alert screen and a record in the
+/// event log.
+#[test]
+fn dsc_distress_alert() {
+    let mut r = Radio::new();
+    r.event(Event::DscDistress);
+    assert_ne!(r.screen(), "Alert", "0 4 6 off: nothing");
+    r.sim.app_mut().settings_mut().dsc_rx = true;
+    r.event(Event::DscDistress);
+    r.expect_screen("Alert").expect_text("DSC DISTRESS").expect_text("Person overboard").expect_text("MMSI 235012340");
+}
+
 /// While the crossband repeater runs, an alert is a banner and the repeater keeps running (XB-19).
 #[test]
 fn alert_during_crossband_is_a_banner() {

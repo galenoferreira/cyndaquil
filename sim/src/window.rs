@@ -78,6 +78,7 @@ fn map_event(k: K) -> Option<Event> {
         K::T => Event::ToneHint,
         K::R => Event::FmStation,
         K::K => Event::SpeakerMic,
+        K::Y => Event::DscDistress,
         _ => return None,
     })
 }

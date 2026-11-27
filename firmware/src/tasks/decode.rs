@@ -5,11 +5,14 @@
 //!   `ALERTS`: the alert screen (WX-4) and an event log record (INBOX-6).
 //! - **DTMF:** tells the Radio task whether the BK4829's DTMF detector runs (0 4 3, DEC-6); the digits come back
 //!   in the live snapshot, for the slot's card.
+//! - **DSC:** the DSP task's decoder runs DSC (0 4 6) when APRS doesn't want it (`App::decoder_kind`, in the
+//!   APRS task); each call it decodes comes back on `DSC_RX`: an event log record, and for a distress alert the
+//!   alert screen.
 //! - **POCSAG:** asks the Radio task for the pager on slot C's chip modem in Pager mode (DEC-23)
 //!   (DEC-18: APRS's AFSK keeps the slot first); each page it decodes goes through the capcode filter into the
 //!   event log, the inbox and, with popups on, a toast (DEC-4, DEC-7).
 
-use super::dsp::PAGES;
+use super::dsp::{DSC_RX, PAGES};
 use crate::chan::RADIO;
 use crate::store::Store;
 use ferrite_app::data::{Event, Src};
@@ -46,6 +49,13 @@ impl Decode {
         }
         while let Ok(p) = PAGES.try_receive() {
             if let Some(e) = app.pager_hit(&p, live) {
+                store.log(&e);
+            }
+        }
+        // Marine DSC (0 4 6): each call into the event log; a distress alert raises the alert screen.
+        while let Ok(h) = DSC_RX.try_receive() {
+            let slot = if (h.slot as usize) < live.slots.len() { h.slot } else { app.active() };
+            if let Some(e) = app.dsc_hit(&h.s[..h.len as usize], slot, live.slots[slot as usize].freq) {
                 store.log(&e);
             }
         }

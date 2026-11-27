@@ -41,6 +41,7 @@ keys: arrows = UP/DOWN/LEFT/RIGHT · Enter = MENU/OK · Esc = BACK · 0-9 digits
       M message · N alert · F5 GPS · F6 Bluetooth · F7 battery · F8 power off (or click VOL: the power switch) · F9 empty battery
       F10 unknown SSB patch · F11 a write from a new device · X crossband (also MENU 0 3 4) · K speaker mic in/out
       L home layout · B a beacon (automatic transmit) · R broadcast FM on the active slot (100.5, again 99.1)
+      Y a DSC distress alert on channel 70 (with Marine DSC on, MENU 0 4 6)
       hold Enter while booting: the settings reset
       F2 redraw flash · F3 mock-up overlay · F12 screenshot · Ctrl-Q quit";
 
@@ -164,6 +165,9 @@ pub enum Event {
     FmStation,
     /// K: a speaker mic plugged into the side connector, or taken out (SND-12): the Status page's row.
     SpeakerMic,
+    /// Y: a DSC distress alert as the decoder hands it on, as if heard on slot A on channel 70 (0 4 6 on): the
+    /// alert screen and an event log record; with 0 4 6 off, nothing (as on the radio).
+    DscDistress,
 }
 
 /// A recent redraw region and when it was drawn (ms), for the redraw flash.
@@ -1055,6 +1059,11 @@ impl SimCore {
                 // slot settles on a weather channel).
                 if let Some(h) = ferrite_core::same::parse(fake::SAME_HEADER) {
                     app.same_alert(&h, 2, 16_255_000);
+                }
+            }
+            Event::DscDistress if live => {
+                if let Some(e) = app.dsc_hit(&fake::DSC_DISTRESS, 0, 15_652_500) {
+                    self.store.log(&e);
                 }
             }
             Event::Crossband if live => app.open(Dest::Crossband),

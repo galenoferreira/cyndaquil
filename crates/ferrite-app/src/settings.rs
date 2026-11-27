@@ -368,6 +368,9 @@ pub struct Settings {
     /// (home). Set only as the radio turns off, so it costs no write of its own. Stored at the record's end: an
     /// older record reads 0, home.
     pub resume_tool: u8,
+    /// 0 4 6 Marine DSC: decode DSC calls (channel 70) when APRS doesn't want the decoder; each call into the
+    /// event log, a distress alert onto the alert screen.
+    pub dsc_rx: bool,
 }
 
 /// 0 7 9's choices, seconds (0 never; MENU-28) and names. 30 s by default.
@@ -620,6 +623,7 @@ impl Settings {
         tracker: false,
         kiss_via: 2,
         resume_tool: 0,
+        dsc_rx: false,
     };
 
     /// Values a stored or linked record may hold out of range, brought back in (load_settings, the link's
