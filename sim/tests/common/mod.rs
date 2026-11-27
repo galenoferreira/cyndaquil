@@ -28,6 +28,8 @@ pub const REPAINT_KNOWN: &[(&str, u16, u16, &str)] = &[
         "a station with a two-line comment and a two-line message runs past the hint bar: the page doesn't scroll",
     ),
     ("B10 Band scope", 144, 222, "the waterfall's earlier rows are history (SCOPE-6): a fresh repaint has only the newest"),
+    // The same, as the random walks name the screen.
+    ("Scope", 144, 222, "the waterfall's earlier rows are history (SCOPE-6): a fresh repaint has only the newest"),
 ];
 
 /// The step the harness advances time by, as a frame (ms).
