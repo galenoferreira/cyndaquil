@@ -20,6 +20,8 @@ Ferrite project. Issues for this build belong here.*
 - **Dados do dono (MENU 0 7 0)**: indicativo, nome, telefone e e-mail, editados no próprio rádio. Depois do logo,
   o cartão com esses dados aparece por 3 s (qualquer tecla pula), para quem achar o rádio saber de quem é. Liga e
   desliga em MENU 0 7 3 3; ligado por padrão.
+- **Interface em português (MENU 0 7 3 4)**: menus, avisos, alertas e textos de ajuda em português, com o jargão de
+  rádio mantido em inglês ([glossário](docs/glossario-pt.md)). Português é o padrão; English continua disponível.
 - **Identidade própria**: nome Cyndaquil no About, no boot, no terminal e no status APRS; ícone próprio no boot.
 - Pequenas correções de documentação e de CI.
 
