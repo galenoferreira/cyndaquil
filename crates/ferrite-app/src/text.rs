@@ -80,9 +80,25 @@ pub fn present() -> bool {
 /// Reads a text (empty when the pack is missing).
 #[inline(never)]
 pub fn load(t: Txt) -> Text {
+    // Cyndaquil: in Portuguese, its Portuguese when the pack has one (the second half of the entries)
+    if ferrite_ui::lang::get() == ferrite_ui::lang::PT {
+        let mut h = [0u8; 4];
+        if read(0, &mut h) && h[2] == 1 {
+            let n = u16::from_le_bytes([h[0], h[1]]);
+            let pt = load_at(n + t.0);
+            if !pt.is_empty() {
+                return pt;
+            }
+        }
+    }
+    load_at(t.0)
+}
+
+/// Entry `i` of the pack.
+fn load_at(i: u16) -> Text {
     let mut out = Text::EMPTY;
     let mut e = [0u8; 4];
-    if read(4 + 4 * t.0 as u32, &mut e) {
+    if read(4 + 4 * i as u32, &mut e) {
         let v = u32::from_le_bytes(e);
         let n = (v >> 24) as usize;
         if read(v & 0xFF_FFFF, &mut out.b[..n]) && core::str::from_utf8(&out.b[..n]).is_ok() {

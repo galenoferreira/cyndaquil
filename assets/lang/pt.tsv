@@ -1,7 +1,1314 @@
 ;; Cyndaquil: the UI in Portuguese (ferrite_ui::lang; the long texts: ferrite-app's text pack).
-;; English<TAB>Portuguese; {} is a number in both. Glossary: docs/glossario-pt.md.
-On	Ligado
-Off	Desligado
-Level {}	Nível {}
-Theme	Tema
+;; English<TAB>Portuguese; {} is a number in both; \n, \t, \\ are escapes. Glossary: docs/glossario-pt.md.
+ {} of {}	 {} de {}
+# adds one	# adiciona
+# in the list: back to factory	# na lista: volta ao de fábrica
+# on home pauses watch this long.	# no Início pausa o watch por esse tempo.
+# pauses it	# pausa
+# Start	# Iniciar
+(no name)	(sem nome)
+(none)	(nenhum)
+* all · {} all but PTT	* todas · {} menos PTT
+* alone: everyone. VE7*: every call starting VE7. Else one callsign-SSID.	* só: todos. VE7*: todo indicativo com VE7 no início. Senão, um indicativo-SSID.
+* is the point, then * or OK keeps it. BACK deletes.	* é o ponto, depois * ou OK salva. BACK apaga.
+* or a letter: write your own	* ou uma letra: escreva o seu
+* skips it once	* pula uma vez
+* space   hold a digit: digit	* espaço   segure dígito: dígito
+* turns it back on	* religa
+* Undo	* Desfaz
+* unmutes, ** off	* som, ** desl.
++{} more	+{} mais
++{} more · nearest first	+{} mais · próximos antes
+0-15 after your callsign.	0-15 após seu indicativo.
+1-10; night red keeps its own.	1-10; o vermelho noturno tem o seu.
+12 or 24 h, from GPS; OK sets it by hand.	12 ou 24 h, do GPS; OK ajusta à mão.
+16 stored sequences.	16 sequências salvas.
+55 Hz or a phase shift.	55 Hz ou inversão de fase.
+: on	: lig.
+< {} MHz: HF mode, MENU {} {} {}	< {} MHz: modo HF, MENU {} {} {}
+A 3 s toast for each decode.	Aviso de 3 s a cada decodificação.
+A failed check never stops receive. Transmit needs the MCU and calibration checks to pass.	Falha num teste nunca impede o RX. O TX exige passar nos testes do MCU e da calibração.
+A short tone as you let go of PTT.	Um tom curto ao soltar o PTT.
+A slot opening interrupts the broadcast.	Um slot que abre interrompe o rádio FM.
+A tone on reaching a waypoint.	Um tom ao chegar a um waypoint.
+A warning shows when one of its areas is here.	Um aviso aparece se uma de suas áreas é aqui.
+A waypoint at a square's centre: FN31pr	Um waypoint no centro de um grid: FN31pr
+A waypoint at this fix	Um waypoint nesta posição
+A zone's channels, by number	Os canais de uma zona, por número
+About	Sobre
+acked	confirmado
+Actions	Ações
+Add a grid square	Novo grid square
+add a recipient	inclua destinatário
+Add a repeater	Nova repetidora
+Add channels with hold 9 on a VFO, or load them with the web app. Run setup again: MENU 0 9 7 1.	Adicione canais segurando 9 num VFO, ou carregue-os pelo app web. Refazer a configuração: MENU 0 9 7 1.
+Add repeater	Nova repet.
+Address book	Agenda
+Advanced	Avançado
+Advanced squelch	Silenciador avanç.
+After a hit; the radio's rule unless set	Após um sinal; regra do rádio se vazio
+After the logo, 3 s of the owner info (MENU 0 7 0) when it has any; a key skips it.	Após o logo, 3 s dos dados do dono (MENU 0 7 0) se houver; uma tecla pula.
+After three digits the point comes by itself; * types it, and * again enters (52*525*).	Após três dígitos o ponto vem sozinho; * digita o ponto, e * de novo confirma (52*525*).
+After voice TX	Após TX de voz
+again: {}-digit MHz	de novo: MHz de {} dígitos
+Age	Idade
+air	aérea
+aircraft	aeronave
+Aircraft data messages (on trial).	Dados de aeronaves (em teste).
+Airline	Companhia
+Alarm	Alarme
+Alarm before it rises	Alarme antes de nascer
+ALERT	ALERTA
+Alert	Alerta
+Alert tones	Tons de alerta
+Aliases	Apelidos
+All	Todos
+All but PTT	Menos PTT
+All events, unread ones too	Todos os eventos, inclusive não lidos
+All keys locked	Teclas bloqueadas
+All set	Tudo pronto
+Allowed	Permitido
+already transmitting	já transmitindo
+Also a channel's TX frequency.	Também a freq. de TX de um canal.
+Always	Sempre
+always on	sempre lig.
+AM is receive only	AM só recebe
+AM is receive only: the radio has no AM modulator.	AM só recebe: o rádio não tem modulador AM.
+Ambiguity	Ambiguidade
+An emergency frequency: only a person pressing PTT twice transmits here.	Frequência de emergência: só transmite aqui quem apertar o PTT duas vezes.
+An idle menu returns home.	Um menu parado volta ao início.
+And a flash while the screen is dark.	E um piscar enquanto a tela está apagada.
+Another transmission is in progress.	Outra transmissão em andamento.
+ANSI colour on the cable terminal.	Cor ANSI no terminal do cabo.
+Answer messages while you're away: who, after how long, and what. OK opens it.	Responde mensagens enquanto você está fora: a quem, após quanto tempo e o quê. OK abre.
+Answers messages to you	Responde mensagens a você
+Anticlockwise	Anti-horário
+Any key	Qq. tecla
+Apply	Aplicar
+APRS and beacons off	APRS e beacons desl.
+APRS first	APRS antes
+APRS frequency, MHz	Freq. APRS, MHz
+APRS frequency: data only	Freq. APRS: só dados
+APRS heard	APRS ouvidos
+APRS message	Mensagem APRS
+APRS Mode	Modo APRS
+APRS mode	Modo APRS
+APRS mode on	Modo APRS lig.
+APRS on C	APRS no C
+APRS settings	Config. APRS
+APRS Tracker	Tracker APRS
+APRS, watch on	APRS, watch lig.
+Are you on the net tonight?	Vai estar na rodada hoje?
+Are you on the repeater?	Está na repetidora?
+Areas	Áreas
+Arrival alarm	Alarme de chegada
+Arrival tone	Tom de chegada
+As a new message, tried afresh	Como mensagem nova, tentada de novo
+Ask for the PIN at power on, or unlock too.	Pede o PIN ao ligar, ou também ao desbloquear.
+Asks first	Pergunta antes
+At power on	Ao ligar
+Audio opens above this level. Home: SIDE1 + knob.	O áudio abre acima deste nível. Início: SIDE1 + dial.
+Audio opens above this level. Home: SIDE{} + knob.	O áudio abre acima deste nível. Início: SIDE{} + dial.
+Australia	Austrália
+Auto below	Auto abaixo
+Auto lock	Bloqueio auto
+Auto lock, key test, shortcuts.	Bloqueio auto, teste de teclas, atalhos.
+Auto power off	Desligar auto
+Auto reply	Resposta auto
+Auto turns it on below this battery.	Auto liga abaixo desta bateria.
+Auto, link or terminal; KISS is 0 5 8.	Auto, link ou terminal; KISS é 0 5 8.
+Auto, or a fixed gain: 1 the most, 10 the least.	Auto, ou ganho fixo: 1 o maior, 10 o menor.
+Automatic gain, or a fixed gain.	Ganho automático, ou ganho fixo.
+Automatic transmit needs a callsign.	A transmissão automática precisa de indicativo.
+A·B first	A·B antes
+Back	Voltar
+Backlight	Luz de fundo
+Backlight off after this.	Luz de fundo desliga após isso.
+Band	Banda
+band	banda
+Band, or zone	Banda, ou zona
+Bandwidth	Larg. banda
+Bars	Barras
+Bars across; span is bars x step.	Barras na largura; a faixa é barras x passo.
+Bars or dBm.	Barras ou dBm.
+Bars, step, speed, trigger, waterfall	Barras, passo, velocidade, gatilho, waterfall
+Bars, step, speed, trigger, waterfall.	Barras, passo, velocidade, gatilho, waterfall.
+Battery	Bateria
+Battery empty	Bateria vazia
+Battery levels	Níveis de bateria
+battery low	bateria fraca
+Battery Save	Econ. bateria
+Battery Save, Low Power Mode.	Economia de bateria, baixo consumo.
+Battery too low	Bateria fraca
+Battery, temperature, power in the comment.	Bateria, temperatura, potência no comentário.
+Beacon after you talk.	Beacon depois que você fala.
+Beacon and message power.	Potência de beacon e mensagem.
+Beacon in	Beacon em
+Beacon in {}m	Beacon em {}m
+Beacon now	Beacon agora
+Beacon, path, symbol, frequency	Beacon, path, símbolo, frequência
+Beep	Bipe
+Beep on	Bipe lig.
+Beep on key presses.	Bipe ao apertar teclas.
+Beep volume	Volume do bipe
+Before restart	Antes de reiniciar
+Below 64 MHz. Everything else pauses.	Abaixo de 64 MHz. Todo o resto pausa.
+Below {} MHz: save it from HF mode (hold {} there).	Abaixo de {} MHz: salve no modo HF (segure {} lá).
+bench	bancada
+Blank: TX locked	Vazia: TX bloq.
+Bluetooth, link status, cable port.	Bluetooth, status do link, porta do cabo.
+Boat	Barco
+Both	Ambos
+Both sides	Os dois lados
+Both sides, or the 70 cm side only	Os dois lados, ou só o de 70 cm
+Brightness	Brilho
+Broadcast	Rádio FM
+broadcast	rádio FM
+Broadcast FM	Rádio FM
+Browse	Navegar
+Browse channels and zones, add a repeater.	Navegar canais e zonas, incluir repetidora.
+BT access	Acesso BT
+BT connected	BT conectado
+BT off	BT desl.
+BT on	BT lig.
+Bulletins	Boletins
+Busy lock	Ocupado
+Busy lockout	Bloq. ocup.
+Busy lockout default	Bloq. ocupado padrão
+Busy lockout: the channel is in use.	Bloq. ocupado: o canal está em uso.
+by VE{}RSB-{}	por VE{}RSB-{}
+by VE{}RSB-{}, VE{}OTW-{}	por VE{}RSB-{}, VE{}OTW-{}
+C on {}	C em {}
+Cable	Cabo
+Cable and Bluetooth now.	Cabo e Bluetooth agora.
+Cable log	Log do cabo
+Cable port	Porta do cabo
+Calibration	Calibração
+Calibration, the SSB patch, the bootloader.	Calibração, o patch SSB, o bootloader.
+Callsign	Indicativo
+Callsign and ID	Indicativo e ID
+Callsign, name, phone and e-mail, shown 3 s after the logo (MENU 0 7 3 3).	Indicativo, nome, telefone e e-mail, mostrados 3 s após o logo (MENU 0 7 3 3).
+callsign-SSID	indicativo-SSID
+Can't start yet	Ainda não inicia
+Can't transmit	Não transmite
+Can't tune: {}-{}, {}-{} MHz	Não sintoniza: {}-{}, {}-{} MHz
+Canada	Canadá
+Cancel	Cancelar
+Capcode filter	Filtro capcode
+Car	Carro
+Carrier before data.	Portadora antes dos dados.
+Carrier drop	Fim portadora
+Case	Caixa
+centre	centro
+Change	Mudar
+Change PIN	Mudar PIN
+Changed	Alterada
+Changed: TX locked	Alterada: TX bloq.
+Changes its place in its zone	Muda sua posição na zona
+Channel	Canal
+channel	canal
+channel busy	canal ocupado
+Channel editor	Editor de canal
+channel editor	editor de canal
+Channel number	Número do canal
+Channel shows	Canal mostra
+channel to VFO	canal p/ VFO
+Channel-only	Só canais
+Channel-only mode	Modo só canais
+Channels	Canais
+Channels are {} to {}	Canais vão de {} a {}
+Channels heard lately, from the event log	Canais ouvidos há pouco, do registro de eventos
+Channels with a position, nearest first	Canais com posição, mais próximo primeiro
+Charge it or fit a fresh one. Its level:	Carregue ou troque por outra. Nível:
+Check	Verif.
+Checked during scans (SCAN-12)	Checado durante varreduras (SCAN-12)
+Checks	Testes
+Choose	Escolher
+Classic rock	Rock clássico
+CLC codes	Códigos CLC
+Clear	Limpar
+Clear all	Limpar tudo
+Clear the heard list	Limpar ouvidos
+Clear the log	Limpar registro
+Clear the recent list?	Limpar os recentes?
+Clears the log's new count	Zera a contagem de novos do registro
+Clears the unread count	Zera a contagem de não lidas
+Clock	Relógio
+Close	Fechar
+Closed	Fechado
+Comment	Comentário
+Compose	Escrever
+Confirm	Confirmar
+Connected	Conectado
+Connections	Conexões
+Console writes pictures here	O Console grava imagens aqui
+Contact	Contato
+Contact callsign	Indic. do contato
+Contact goes; messages stay	O contato sai; as mensagens ficam
+Contacts	Contatos
+Coordinates	Coordenadas
+Copied to VFO	Copiado ao VFO
+Copy	Copiar
+Copy to VFO?	Copiar ao VFO?
+Copy VFO/channel	Copiar VFO/canal
+couldn't check	falha ao checar
+Counter	Contador
+Course	Rumo
+CRC at install	CRC ao instalar
+CRC bad	CRC ruim
+Crossband repeater	Repetidora crossband
+Crosses 64 MHz: a scan of it is refused (SCAN-14)	Cruza 64 MHz: a varredura é recusada (SCAN-14)
+Crystal trim	Ajuste cristal
+CTCSS custom	CTCSS pers.
+CTCSS or DCS sent with TX. OK: RX and TX apart.	CTCSS ou DCS enviado com TX. OK: RX e TX separados.
+CTCSS/DCS strength: raise for a deaf repeater.	Força do CTCSS/DCS: aumente para repetidora surda.
+Custom path	Path pers.
+Dark	Escuro
+Dark, daylight, night red or cyberpunk.	Escuro, diurno, vermelho noturno ou cyberpunk.
+Date and time	Data e hora
+day	dia
+Daylight	Diurno
+Decided by	Decidido por
+Decided by the chip as stock, or in software.	Decidido pelo chip como no original, ou por software.
+Decimal, DDM, DMS or grid square.	Decimal, DDM, DMS ou grid locator.
+Decode	Decodif.
+Decode log	Log decodif.
+Decode weather alerts.	Decodifica alertas de tempo.
+Decode, frequency, capcode	Decodificar, frequência, capcode
+Decoder settings	Config. decodif.
+Decoders	Decodif.
+Decoders and alerts	Decodif. e alertas
+Delay	Atraso
+Delay before relaying, 0-5 s.	Atraso antes de retransmitir, 0-5 s.
+Delete	Apagar
+delete	apagar
+Delete all messages	Apagar todas as msg.
+Delete message	Apagar mensagem
+Delete this zone?	Apagar esta zona?
+Dialer	Discador
+Dialer, memories, timing.	Discador, memórias, tempos.
+digits	dígitos
+Digits dropped from your position.	Dígitos removidos da sua posição.
+digits type · # letters/digits	dígitos · # letras/dígitos
+direct	direto
+Direction	Direção
+Display	Tela
+Display, sound, power	Tela, som, energia
+Distance and bearing to each	Distância e rumo até cada um
+Distance between bars.	Distância entre barras.
+Distance, altitude and speed units.	Unidades de distância, altura, velocidade.
+Do it	Fazer
+Done	Pronto
+done	pronto
+Down	Baixo
+down	abaixo
+Downlink fine tune; OK sets it to 0	Ajuste fino do downlink; OK zera para 0
+Drawn with your callsign	Feita com seu indicativo
+DSC calls on channel 70; distress alerts.	Chamadas DSC no canal 70; alertas de socorro.
+DSC DISTRESS	DSC SOCORRO
+DTMF decode	Decod. DTMF
+DTMF digits heard, on the slot's card.	Dígitos DTMF ouvidos, no cartão do slot.
+DTMF mem	Mem. DTMF
+DTMF memories	Memórias DTMF
+Duty, {} min	Ciclo, {} min
+Dwell	Espera
+Dynamic	Dinâmico
+Each key's code, name and press.	Código, nome e toque de cada tecla.
+Each tone and each gap.	Cada tom e cada pausa.
+EDIT	EDITAR
+Edit	Editar
+Edit name	Editar nome
+Edit the slot	Editar o slot
+Edit this channel: name, zone, number, flags.	Editar este canal: nome, zona, número, opções.
+Edit: MENU {} {} {}	Editar: MENU {} {} {}
+Elements {} d	Elementos {} d
+Emergency frequencies still ask for a second PTT.	Frequências de emergência ainda pedem outro PTT.
+Empty	Vazio
+empty	vazio
+End	Fim
+End the broadcast after a time.	Desliga o rádio FM após um tempo.
+End tone	Tom final
+Enter PIN	Digite o PIN
+Entering HF mode	Entrando no modo HF
+Error correction on what you send.	Correção de erros no que você envia.
+Europe	Europa
+Event	Evento
+Event log	Reg. de eventos
+Event log MENU	Reg. eventos MENU
+Event log, pagers, DTMF, weather alerts.	Registro de eventos, pagers, DTMF, alertas.
+Events	Eventos
+Every capcode	Todo capcode
+Every channel on this band	Todos os canais desta banda
+Every channel, zoned or not	Todos os canais, com zona ou não
+Every decode and alert.	Cada decodificação e alerta.
+Every other channel, and the zone it was in.	Todos os outros canais, e a zona onde estavam.
+Every other range preset, and the channels.	Todas as outras faixas salvas, e os canais.
+Every packet heard lately, newest first	Pacotes ouvidos há pouco, recentes antes
+Every satellite: passes peaking lower aren't listed	Todo satélite: passagens com pico menor não aparecem
+Every setting, by group.	Todas as config., por grupo.
+Every {} min	A cada {} min
+Every {} min · GPS fix	A cada {} min · fix GPS
+Every {} s	Cada {}s
+Everyone (*)	Todos (*)
+Everything but calibration.	Tudo menos a calibração.
+Everything decoded and logged	Tudo o decodificado e registrado
+Everything else, in nine groups.	Todo o resto, em nove grupos.
+Exact	Exata
+Extend	Estender
+Extend TX	Estender TX
+Factory	Fábrica
+factory	fábrica
+Factory text	Texto de fábrica
+failed	falhou
+falling	descendo
+Fast only while needed, or always.	Rápido só quando preciso, ou sempre.
+Filter	Filtro
+Find a nearby transmitter's frequency.	Acha a frequência de um transmissor próximo.
+Find the CTCSS or DCS in use.	Acha o CTCSS ou DCS em uso.
+Finish the update	Concluir atualização
+Finishing writes, then off.	Concluindo gravações, depois desliga.
+Fix · sleep {} s	Fix · dorme {} s
+Fix, satellites, grid square	Posição, satélites, grid
+Fix, satellites, position, grid.	Fix, satélites, posição, grid.
+Fixed	Fixo
+fixed	fixo
+Fixed position	Posição fixa
+Flash a transmit build. The version:	Grave uma versão com TX. Versão:
+FM broadcast	Rádio FM
+FM wide, NFM narrow or AM (VFO-20)	FM largo, NFM estreito ou AM (VFO-20)
+FM, NFM, AM, NAM (8.33 kHz). WFM: broadcast RX.	FM, NFM, AM, NAM (8.33 kHz). WFM: RX de rádio FM.
+FM, scope, counter, HF, crossband, tones, ACARS.	FM, scope, contador, HF, crossband, tons, ACARS.
+For	Por
+For APRS, CW ID and the power-on message. May be left empty (MENU 0 8 6 1).	Para APRS, CW ID e a mensagem ao ligar. Pode ficar vazio (MENU 0 8 6 1).
+For APRS, CW ID, power-on message.	Para APRS, ID em CW, mensagem ao ligar.
+For new channels and the VFO.	Para canais novos e o VFO.
+for this scan	nesta varredura
+For USB, LSB and CW	Para USB, LSB e CW
+Found	Achado
+Frequencies * skipped in this scan.	Frequências puladas com * nesta varredura.
+Frequency	Frequência
+Frequency counter	Frequencímetro
+Frequency, MHz	Frequência, MHz
+Frequency, shift, tone, name.	Frequência, shift, tom, nome.
+From	De
+From a ground station	De estação terrestre
+From calibration	Da calibração
+From GPS	Do GPS
+from here	daqui
+From the sun	Do sol
+from the web app	pelo app web
+Full menu	Menu todo
+Function	Função
+FX.{} on TX	FX.{} no TX
+Global follows MENU 0 1 2; or this range's own	Global segue MENU 0 1 2; ou o desta faixa
+Go	Ir
+Go on	Seguir
+Go there	Ir lá
+Go to	Ir para
+Go to {} kHz	Ir a {} kHz
+Goes	Sai
+GPS and time	GPS e hora
+GPS is off	GPS desl.
+GPS off	GPS desl.
+GPS off during	Sem GPS durante
+GPS position	Posição GPS
+GPS settings	Config. do GPS
+GPS, or always the fixed position.	GPS, ou sempre a posição fixa.
+GPS, position, units, time zone, clock.	GPS, posição, unidades, fuso, relógio.
+Graffiti wall	Mural
+Grid square	Quadrícula
+ground	solo
+Group	Grupo
+Group messages	Msg. de grupo
+group {} has {} items	grupo {} tem {} itens
+Half mutes the downlink while you talk	Half cala o downlink enquanto você fala
+hang	espera
+Hang time after speech.	Tempo de espera após a fala.
+Hear the digits you send.	Ouça os dígitos que envia.
+Heard	Ouvidos
+Heard {}	Ouvidos {}
+heard {}	ouvido {}
+Heard, messages, beacons, your station.	Ouvidos, mensagens, beacons, sua estação.
+Hearing yourself through it	Ouvindo-se por ele
+help	ajuda
+Help; pause watch	Ajuda; pausa vigia
+here	aqui
+HF channel	Canal HF
+HF mode	Modo HF
+HF needs the relay	HF exige o relé
+HF TX locked	HF TX bloq.
+Hidden channels stay reachable by number	Canais ocultos seguem acessíveis pelo número
+Hide VFO and editing.	Oculta VFO e edição.
+HIGH	ALTA
+High	Alta
+Higher is louder on air: 1-12. 10-12 are for quiet mics.	Maior é mais alto no ar: 1-12. 10-12 são para mics fracos.
+Higher needs a louder voice: 1 keys easiest.	Mais alto exige voz mais forte: 1 aciona mais fácil.
+History under the scope.	Histórico abaixo do scope.
+Hits	Sinais
+Hold	Segurar
+Hold #	Segure #
+Hold # for {} s to reset	Segure # {} s p/ zerar
+hold # to leave	segure # p/ sair
+hold # to unlock	segure # p/ desbloq.
+Hold *	Segure *
+Hold 1-4 for A-D. Hold MENU keeps it as a memory.	Segure 1-4 para A-D. Segurar MENU salva como memória.
+Hold a digit on home	Segure dígito no início
+Hold ABC	Segure ABC
+Hold BACK	Segure BACK
+Hold BACK to leave	Segure BACK p/ sair
+Hold MENU	Segure MENU
+hold SIDE{}+{}: off	SIDE{}+{}: desl.
+Hold V/M	Segure V/M
+Hold {}	Segure {}
+hold {}	segure {}
+Hold {} on a VFO to save one	Segure {} no VFO p/ salvar
+Hold {} on broadcast saves one	Segure {} no FM p/ salvar
+Hold: unlock	Segure: libera
+Holds	Segurar
+Home channel	Canal inicial
+Home keys	Teclas início
+Home layout	Layout início
+Home's left and right stop on it (CHAN-11)	Esquerda e direita no início param nela (CHAN-11)
+Home, from anywhere	Início, de onde for
+How far a VFO tunes. Home: hold 6.	O salto do VFO. Início: segurar 6.
+How loud the message sound is.	Volume do som de mensagem.
+How often timed beacons carry your beacon text.	A cada quantos beacons temporizados vai seu texto de beacon.
+ID off	ID desl.
+Idle	Ocioso
+idle	ocioso
+In scans	Na varr.
+In the set "zones in scan all" scans	No conjunto que "varrer todas" varre
+in use	em uso
+Inbox	Caixa de entrada
+Inbox and sent, unread too	Entrada e enviadas, até não lidas
+Inbox, sent and compose	Entrada, enviadas e escrever
+Insert	Inserir
+Installed	Instalado
+Invalid: TX locked	Inválido: TX bloq.
+Issued	Emitido
+It transmits again in a few minutes. (TX-{})	Transmite de novo em alguns minutos. (TX-{})
+Its callsign and a name; renames a saved one	Indicativo e um nome; renomeia um salvo
+Its channels: they move to no zone and stay in All.	Seus canais: ficam sem zona e continuam em Todos.
+Its last position, named with its callsign	Última posição, com o indicativo como nome
+Its page, when it is in the heard list	A página dela, se estiver nos ouvidos
+Its settings, in place on the active slot	Seus ajustes, no lugar, no slot ativo
+Its skipped frequencies too.	Suas frequências puladas também.
+Japan	Japão
+Jobs	Tarefas
+Keep	Manter
+Keep both held.	Segure as duas.
+Keep off	Manter desl.
+Keep RX and TX on the same side of {} MHz.	Mantenha RX e TX do mesmo lado de {} MHz.
+Kept	Fica
+Key beep	Bipe das teclas
+Key beep, volume, alert tones.	Bipe das teclas, volume, alertas.
+Key light	Luz teclas
+Key lock	Bloq. teclas
+Key test	Teste teclas
+Key the other radio close by.	Transmita com outro rádio perto.
+Key with no RF out: bench tests.	Aciona sem RF: testes de bancada.
+Keypad	Teclado
+Keypad locked	Teclado bloq.
+Keys	Teclas
+Keys and lock	Teclas e bloq.
+Keys and RX	Teclas e RX
+Keys are ignored while the web app writes. BACK cancels.	Teclas ignoradas enquanto o app web grava. BACK cancela.
+Keys unlocked	Teclas livres
+Keys, links, PIN, region, receiver, reset.	Teclas, links, PIN, região, receptor, reset.
+Keys, RX and TX	Teclas, RX e TX
+KISS on	KISS lig.
+KISS port	Porta KISS
+Knob	Dial
+Knob 100 kHz, left and right 1 MHz	Dial 100 kHz, esquerda e direita 1 MHz
+Knob picks the zone; OK moves it	Dial escolhe a zona; OK move
+Knob step: AM 1-10 kHz.	Passo do dial: AM 1-10 kHz.
+Knob steps 1, left and right 10; OK sets it	Dial passo 1, esquerda e direita 10; OK define
+Knob: another zone, or none.	Dial: outra zona, ou nenhuma.
+Knob: change it. #: back to the usual one.	Dial: muda. #: volta ao padrão.
+Knob: move it to another zone	Dial: mover p/ outra zona
+knob: slot	dial: slot
+Knob: the next free number.	Dial: o próximo número livre.
+Knob: the quick messages again	Dial: as msg. rápidas de novo
+Language	Idioma
+Last 	Últ. 
+Last beacon {} s ago	Último beacon há {} s
+Last hit	Últ. sinal
+Last hits	Últ. sinais
+Last pass	Últ. passagem
+last {}	últimos {}
+Last {} min	Últ. {} min
+Leave	Sair
+Leaving	Saindo
+Left	Esquerda
+Left and right: other sources	Esq./dir.: outras fontes
+Left out of every scan	Fica fora de toda varredura
+letters	letras
+Level	Nível
+Levels	Níveis
+Light up while transmitting.	Acende ao transmitir.
+Like WIDE1-1,WIDE2-1: up to 2 entries, * between.	Como WIDE1-1,WIDE2-1: até 2 entradas, * entre elas.
+Link status	Estado link
+List	Lista
+Listen	Ouvir
+Listen first	Ouvir antes
+Listen on the repeater's input. Hold *, PTT A.	Ouvir na entrada da repetidora. Segurar *, PTT A.
+Listen on two or three slots. Home: hold 4.	Ouvir em dois ou três slots. Início: segurar 4.
+listening	ouvindo
+listening both	ouvindo os dois
+Listening for CTCSS and DCS	Ouvindo CTCSS e DCS
+Listening for pages	Ouvindo pages
+Listening for yourself	Ouvindo a si mesmo
+Listening...	Ouvindo...
+Loading SSB patch	Carregando patch SSB
+Loads	Carrega
+Local time	Hora local
+Local zone	Fuso local
+Location	Local
+Location codes	Códigos de local
+Lock the keys after a time.	Bloqueia as teclas após um tempo.
+Locked:	Bloq.:
+Log	Registro
+Long press	Toque longo
+Look	Aparência
+Look at the priority channels.	Verifica os canais de prioridade.
+Look up a callsign	Buscar indicativo
+LOW	BAIXA
+Low	Baixa
+LOW POWER	ECONOMIA
+Low Power Mode	Modo econômico
+Low to start: a Yagi needs little	Baixa para começar: uma Yagi pede pouco
+Low, mid or high.	Baixo, médio ou alto.
+Lowest pass	Passagem mín.
+Mailbox	Caixa postal
+Manual lock	Bloq. man.
+Manual, timed or smart.	Manual, temporizado ou smart.
+marine	marítimo
+Marine DSC	DSC marítimo
+Mark	Marcar
+Mark all read	Marcar lidas
+Mark here	Marcar aqui
+Marked places; go to one.	Locais marcados; vá até um.
+Marker	Marcador
+Matches	Confere
+Max	Máx
+Max {}° passed	Máx {}° passou
+Max {}° {}	Máx {}° {}
+MCU clock	Clock MCU
+MCU temp	Temp. MCU
+Memories	Memórias
+Memory {} 	Memória {} 
+Menu by number	Menu por número
+Menu nos	Núm. menu
+Menu numbers	Núm. do menu
+Menu timeout	Tempo menu
+MENU {} {} {} turns it on	MENU {} {} {} liga
+MENU, then the number	MENU e o número
+Message	Mensagem
+message	mensagem
+Message queued	Msg. na fila
+Message sound	Som de msg.
+Message volume	Volume de msg.
+Messages	Mensagens
+Messages sent to you and by you.	Mensagens para você e suas.
+Metric	Métrico
+Mic gain	Ganho do mic.
+MID	MÉD
+Mid	Média
+Min	Mín
+Mode	Modo
+MODE   SIDE{} next	MODO   SIDE{} próx.
+Modulation level.	Nível de modulação.
+Monitor off	Monitor desl.
+Monitor on or off	Monitor lig./desl.
+Monitor while held	Monitor ao segurar
+More	Mais
+More settings	Mais config.
+Move	Mover
+moving	movendo
+Mute packets on the speaker.	Silencia pacotes no alto-falante.
+Mute slot; point	Mudo slot; apontar
+Mute speaker	Silenciar
+Muted	Mudo
+muted	mudo
+My station	Minha estação
+Name	Nome
+name	nome
+Name, number or frequency on home.	Nome, número ou frequência no início.
+Name, scan options, priority channels.	Nome, opções de varredura, prioridades.
+Named ranges to scan.	Faixas com nome para varrer.
+Nautical	Náutico
+NEARBY	PERTO
+Nearby	Perto
+Nearest channel first, with a GPS fix	Canal mais perto primeiro, com GPS
+nearest first	mais perto antes
+Nearest waypoint	Waypoint mais perto
+Needs a GPS fix, or set {} {} {}	Requer fix GPS, ou ajuste {} {} {}
+Never	Nunca
+Never stopped on (up to 48); * on a hit adds	Nunca para nelas (até 48); * num sinal adiciona
+New	Novo
+new	nova
+New PIN	Novo PIN
+New Zealand	Nova Zelândia
+newest first	recentes antes
+newest first · {}	recentes antes · {}
+Next	Próx.
+Next ID	Próx. ID
+Next pass {}, {}° high	Próx. pass. {}, elev. {}°
+Next slot, A-B-C	Próx. slot, A-B-C
+Night red	Noite verm.
+Night/day	Noite/dia
+No	Não
+no callsign	sem indicativo
+no callsign set	sem indicativo
+No callsign: automatic transmissions stay off. 	Sem indicativo: TX automático desligado. 
+No channels here	Sem canais aqui
+No contacts	Sem contatos
+No GPS fix: no distance	Sem fix GPS: sem distância
+No home channel	Sem canal inicial
+No item	Sem item
+No more tries; it stays, cancelled	Sem mais tentativas; fica, cancelada
+No options here	Sem opções aqui
+No pages yet	Sem pages ainda
+No passes yet	Sem passagens
+No picture	Sem imagem
+no position	sem posição
+No RDS	Sem RDS
+No skip list	Sem lista pular
+No stations saved	Sem estações salvas
+No such message	Msg. inexistente
+No text	Sem texto
+No tone	Sem tom
+no tone	sem tom
+No TX	Sem TX
+No word: # to spell it	Sem palavra: # p/ soletrar
+None	Nenhum
+none	nenhum
+none set	nenhum definido
+None set: every warning shows. Six digits each.	Nenhum: todo aviso aparece. Seis dígitos cada.
+None yet	Nenhum ainda
+none yet	nenhum ainda
+North up	Norte acima
+Not amateur	Não amador
+Not checked	Não verif.
+Not checked: locked	Não verif.: bloq.
+not heard back	sem retorno
+not in this build	fora desta versão
+Not installed	Não instalado
+not keyed	sem PTT
+not listening	não ouvindo
+Not measured	Não medido
+Not measured yet	Ainda não medido
+Not now	Agora não
+Not sent	Não enviado
+Not set	Indefinido
+Nothing heard yet	Nada ouvido ainda
+Nothing logged	Nada registrado
+Nothing since power-on	Nada desde que ligou
+Nothing to send	Nada a enviar
+nothing yet	nada ainda
+Now	Agora
+now	agora
+Number	Número
+OFF	DESL.
+Off	Desl.
+off	desl.
+Off after a time without key or signal.	Desliga após um tempo sem tecla ou sinal.
+Off, 50 m to 1 km from the one you go to	Desl., 50 m a 1 km do waypoint de destino
+Off, Auto (when needed) or On.	Desl., Auto (quando preciso) ou Lig.
+Off, callsign or text.	Desl., indicativo ou texto.
+Off, Tracker (beacons only), On or KISS.	Desl., Tracker (só beacons), Lig. ou KISS.
+Off, with the screen, on key press, always.	Desl., com a tela, ao apertar tecla, sempre.
+Off: HF needs the relay	Desl.: HF exige o relé
+OK confirms · BACK keeps it	OK confirma · BACK mantém
+OK goes to that channel.	OK vai para esse canal.
+OK keeps the current GPS fix as the fixed position.	OK guarda a posição atual do GPS como posição fixa.
+OK opens one; # names it; * clears it.	OK abre um; # dá nome; * apaga.
+OK runs it. On home:	OK executa. No início:
+OK saves it.	OK salva.
+OK sets it, on its own page:	OK ajusta, na própria página:
+OK tunes the VFO there; hold 9 saves it.	OK sintoniza o VFO ali; segurar 9 salva.
+OK types a grid square: its centre is used. # clears it.	OK digita um grid: usa-se o centro. # apaga.
+OK types it; # the region's.	OK digita; # usa a da região.
+OK uses the heard tone.	OK usa o tom ouvido.
+OK: type it. The shift follows the band.	OK: digite. O shift segue a banda.
+OK: type the name. It can stay empty.	OK: digite o nome. Pode ficar vazio.
+On	Lig.
+on	lig.
+On 180 ms, off 700 ms: a signal can be heard up to 0.7 s late.	Lig. 180 ms, desl. 700 ms: um sinal pode ser ouvido até 0.7 s depois.
+On 180 ms, off 800 ms: a signal can be heard up to 0.8 s late.	Lig. 180 ms, desl. 800 ms: um sinal pode ser ouvido até 0.8 s depois.
+On 300 ms, off 500 ms: a signal can be heard up to 0.5 s late.	Lig. 300 ms, desl. 500 ms: um sinal pode ser ouvido até 0.5 s depois.
+On a channel: OK loads, # saves	No canal: OK carrega, # salva
+On a compass	Numa bússola
+on carrier	na portadora
+On key press	Ao teclar
+On or off, format, units, time zone	Lig. ou Desl., formato, unidades, fuso
+on the radio only	só no rádio
+On transmit	Ao transmitir
+On unkey	Ao soltar
+On, but no message yet: nothing is sent.	Ligado, mas sem mensagem ainda: nada é enviado.
+on: tap SIDE{} again	lig.: SIDE{} de novo
+On: transmit outside the amateur bands too. Warns first.	Lig.: transmite fora das bandas de radioamador. Avisa antes.
+One	Um
+one of	um de
+One reply per station, then none for 30 min.	Uma resposta por estação, depois nada por 30 min.
+One VFO, everything else off. SIDE1+SIDE2 hold: leave.	Um VFO, resto desligado. SIDE1+SIDE2: sair.
+Only this capcode: OK types it, # clears it.	Só este capcode: OK digita, # apaga.
+Only this capcode; # in it clears	Só este capcode; # nele apaga
+Open	Abrir
+open	aberto
+Open band scope	Abrir band scope
+Optional. Shown 3 s after the logo, so a found radio says whose it is. Later: MENU 0 7 0.	Opcional. Aparece 3 s após o logo, para quem achar o rádio. Depois: MENU 0 7 0.
+Options	Opções
+Other	Outro
+Out of the lists; still there by number	Some das listas; segue acessível pelo número
+outside the band plan	fora do plano de bandas
+Over the line: monitor or log.	Acima da linha: monitorar ou registrar.
+Owner card	Cartão do dono
+Owner info	Dados do dono
+Page	Página
+Pager first	Pager antes
+Pager frequency and capcode filter.	Frequência do pager e filtro de capcode.
+Pager frequency, MHz	Freq. do pager, MHz
+Pager mode: takes slot C from APRS.	Modo pager: toma o slot C do APRS.
+Pager off	Pager desl.
+Pager on	Pager lig.
+Pager settings	Config. do pager
+Pagers, DTMF, popups, weather	Pagers, DTMF, popups, tempo
+Pages	Páginas
+Pages heard, newest first	Pages ouvidos, recentes primeiro
+Pages heard, newest first.	Mensagens ouvidas, mais novas primeiro.
+Passed	Aprovado
+Passes	Passagens
+Passes, pointing and Doppler for FM satellites.	Passagens, apontamento e Doppler de satélites FM.
+PASSING 	PASSANDO 
+Path, TX delay and level, FX.25.	Path, atraso e nível de TX, FX.25.
+Pause	Pausar
+Pause time	Tempo pausa
+Pause time, direction, scan inputs, return to.	Pausa, direção, entradas da varredura, retorno.
+paused	pausado
+pending	pendente
+Per band: MENU {} {} {} {}	Por banda: MENU {} {} {} {}
+Person	Pessoa
+Person overboard	Homem ao mar
+Phase	Fase
+Phone	Telefone
+Pick	Selec.
+Picture	Imagem
+PIN and lock	PIN e bloqueio
+PIN lock	Bloqueio PIN
+PIN lock, channel-only mode, PIN.	Bloqueio por PIN, modo só canais, PIN.
+Plain log on the cable at power on.	Log simples no cabo ao ligar.
+Plot	Gráf.
+POCSAG pager	Pager POCSAG
+Point	Ponto
+Popups	Pop-ups
 Portuguese	Português
+Position	Posição
+position	posição
+Position source	Fonte da posição
+Power	Potência
+power	potência
+Power on + unlock	Ligar + desbloquear
+Power order: VHF {}, Mid	Ordem pot.: VHF {}, Méd.
+Power saving	Economia
+Power-on text	Texto ao ligar
+Predicting {} of {}...	Prevendo {} de {}...
+Press # for help	# para ajuda
+Press a key	Aperte tecla
+Pressed	Apertada
+Prev/next	Ant./próx.
+Previous	Anterior
+Priority check	Checar prioridade
+Priority {}	Prioridade {}
+PTT again to transmit	PTT de novo p/ transmitir
+PTT is tested here, not transmitted. Codes without a name show as Unmapped.	O PTT é testado aqui, sem transmitir. Códigos sem nome aparecem como Sem mapa.
+PTT too	PTT também
+PTT was held at power-on. Release every PTT, then press it again. (SAFE-{})	PTT preso ao ligar. Solte todos os PTT e aperte de novo. (SAFE-{})
+PTT works	PTT ativo
+QSL, see you at the shack	QSL, até mais no shack
+Quick	Rápido
+Quick menu	Menu rápido
+Quick message {}	Msg. rápida {}
+Quick messages	Msgs. rápidas
+Quick settings	Config. rápidas
+Quiet	Mudo
+Radio monitor	Monitor do rádio
+Radio's	Do rádio
+rain {} mm	chuva {} mm
+Range	Faixa
+Range name	Nome faixa
+Range presets	Faixas prontas
+Ranges	Faixas
+Ready	Pronto
+READY 	PRONTO 
+Receive	Receber
+Receive and send pictures.	Recebe e envia imagens.
+Receive only	Só recepção
+Receive only here: below {} MHz, USB, LSB and CW are on the SI{}.	Só recepção aqui: abaixo de {} MHz, USB, LSB e CW vão no SI{}.
+Receive only: never transmits.	Só recepção: nunca transmite.
+Receive, transmit or both.	RX, TX ou ambos.
+Received	Recebida
+Receiver sleep: deeper saves more, hears later.	Sono do receptor: mais fundo poupa mais, ouve depois.
+Receiver sleep: longer life, slower.	Sono do receptor: mais duração, mais lento.
+Receivers always on: hears everything, shortest battery life.	Receptores sempre ligados: ouve tudo, a bateria dura menos.
+Recent	Recentes
+Recent 	Recentes 
+Recent list	Lista recente
+Recipient, then the text	Destinatário, depois o texto
+red	vermelho
+Refuse transmit while the channel is busy.	Recusa TX com o canal ocupado.
+Refused	Recusado
+Region	Região
+Region default	Padrão da região
+relay	repasse
+Relay others' packets.	Retransmite pacotes de outros.
+Release	Soltar
+Release to stop	Solte p/ parar
+Release: done	Soltar: pronto
+Released	Solta
+Repeat	Repetir
+Repeat one slot's band on another's.	Repete a banda de um slot na de outro.
+Repeater	Repetidora
+Repeater is back up, {}	Repetidora de volta, {}
+repeater running	repetidora ativa
+Repeater stopped	Repetidora parou
+Reply	Resp.
+Reply to	Resp. para
+Reset done	Reset feito
+Reset the radio?	Resetar o rádio?
+Resetting in {} s	Reset em {} s
+Resume	Retomar
+Return to	Voltar a
+Reverse	Reverso
+Right	Direita
+Ringer, path, beacons	Toque, path, beacons
+Rises	Nasce
+Rises in	Nasce em
+rises {}	nasce {}
+Row	Linha
+Run	Rodar
+Run setup again	Refazer config.
+Run setup again, reset settings.	Refazer a config. inicial, zerar config.
+RX and TX	RX e TX
+RX and TX apart; further down, end tone and tail.	RX e TX separados; mais abaixo, tom de fim e cauda.
+RX and TX are set apart: any cross mode is a pair.	RX e TX separados: qualquer modo cruzado é um par.
+RX muted	RX mudo
+RX only	Só RX
+RX set. Set the TX tone too?	RX ok. Ajustar o tom TX?
+RX tone	Tom RX
+RX tone set	Tom RX ok
+RX, TX, heartbeat	RX, TX, pulso
+S-meter, power-on message, owner card, language.	S-meter, mensagem ao ligar, cartão do dono, idioma.
+SAME and your location codes.	SAME e seus códigos de local.
+Satellite	Satélite
+Satellites	Satélites
+Save	Salvar
+save as a channel	salvar como canal
+Save as channel	Salvar como canal
+Save contact	Salvar contato
+Save this HF frequency	Salvar esta freq. HF
+Save this VFO as a channel	Salvar este VFO como canal
+Save this VFO as a channel. Home: hold 9.	Salvar este VFO como canal. Início: segurar 9.
+Save waypoint	Salvar waypoint
+Saved	Salvo
+saved as a waypoint	salvo como waypoint
+Saved FM stations: the FM screen's OK	Estações FM salvas: o OK da tela FM
+Saved stations	Estações salvas
+Saved stations and their names	Estações salvas e seus nomes
+Saving...	Salvando...
+SCAN	VARR.
+Scan	Varredura
+Scan all	Varrer tudo
+Scan hits	Achados
+Scan inputs	Entradas varr.
+scan off	varr. desl.
+scan on	varr. lig.
+Scan start or stop	Inicia/para varr.
+Scan up or down.	Varredura sobe ou desce.
+SCAN · Airband	VARR. · Banda aérea
+Scanning	Varrendo
+scanning	varrendo
+SCN	VAR
+Scope centre, MHz	Centro do scope, MHz
+Scope on	Scope lig.
+Scope paused	Scope pausado
+Scroll	Rolar
+Search	Buscar
+Seek	Buscar
+Self-test	Autoteste
+Send	Enviar
+Send an email	Enviar um email
+Send your callsign in CW.	Envia seu indicativo em CW.
+Sends your position once (needs a callsign)	Envia sua posição uma vez (exige indicativo)
+Sent	Enviada
+Set	Ajustar
+set	definido
+set a callsign first	defina um indicativo
+Set by hand	Ajuste manual
+Sets in	Some em
+setting comes next	ajuste vem depois
+Settings group	Grupo de config.
+Setup	Config.
+Setup and reset	Config. e reset
+Severe Thunderstorm Warning	Alerta de tempestade severa
+Shared VHF	VHF comum
+Short beacons with a status.	Beacons curtos com um status.
+Short press	Toque curto
+Shortcut	Atalho
+Shortcuts	Atalhos
+Shortcuts - long press (hold)	Atalhos - toque longo (segurar)
+Shown on an empty message	Mostrado em msg. vazia
+Shown on home	No início
+Side keys	Teclas lat.
+Side {}	Lado {}
+Side {} can't transmit there	Lado {} não transmite aí
+SIDE{} at the marker	SIDE{} no marcador
+Signal	Sinal
+Signal now	Sinal agora
+Silence	Silenciar
+Simplex, + or -, or Split: a TX freq. Hold 7.	Simplex, + ou -, ou Split: uma freq. de TX. Segurar 7.
+Simplex: shifts are ignored	Simplex: shifts ignorados
+Single + scope	Único + scope
+Skip	Pular
+skip	pular
+Skip always	Sempre pular
+Skip list	Lista pulos
+Skipped	Pulado
+Skips	Pulos
+Sky	Céu
+Sleep timer	Timer sono
+slot C restored	slot C restaurado
+slot changed	slot mudado
+Slots keep watching; one opening interrupts.	Os slots seguem escutando; um que abre interrompe.
+soon	em breve
+Sort by distance	Por distância
+Sound for a message to you.	Som para mensagem a você.
+Sounds	Sons
+Source	Fonte
+Space	Espaço
+space	espaço
+Spans more than one band	Abrange mais de uma banda
+Speaker	Falante
+Speaker mic	Mic. falante
+Speed	Veloc.
+SPI flash	Flash SPI
+SPI parts	Peças SPI
+Split TX needs the HF relay: not allowed with this RX frequency.	TX split requer o relé HF: não permitido com esta freq. RX.
+Squelch	Silenc.
+Squelch, active slot	Silenciador, slot ativo
+Squelch, calibration, terminal colour, MCU clock.	Silenciador, calibração, cor do terminal, clock do MCU.
+SSB patch	Patch SSB
+SSID, symbol, comment, position.	SSID, símbolo, comentário, posição.
+Stack free	Pilha livre
+Start	Iniciar
+Start delay	Atraso início
+State	Estado
+Station	Estação
+Stations heard, newest first	Estações ouvidas, recentes primeiro
+Stations heard, newest first.	Estações ouvidas, recentes antes.
+Stations return when heard	Estações voltam quando ouvidas
+status	estado
+Status page	Pág. status
+Step	Passo
+Step, AGC, radio monitor, sleep timer.	Passo, AGC, monitor, timer de desligar.
+STEREO	ESTÉREO
+Stop	Parar
+Stop on hit	Parar no sinal
+stopped	parado
+Store not ready	Memória não pronta
+Strongest nearby signal	Sinal forte mais próximo
+Sub-tone gain	Ganho subtom
+Subtone level	Nível subtom
+Subtone level, tail, Extend TX, Dry TX.	Nível do subtom, cauda, Extend TX, Dry TX.
+Svc	Serv
+Sweep around the active slot. Home: hold 1.	Varre em torno do slot ativo. Início: segure 1.
+Sweep speed	Vel. varrer
+Switching off safely.	Desligando com segurança.
+Symbol	Símbolo
+System	Sistema
+Tail	Cauda
+Tail removal	Remover cauda
+Takes	Aceita
+Talk	Falar
+Tap	Toque
+Tap a key again for its next letter. Capitals only.	Toque a tecla de novo para a próxima letra. Só maiúsculas.
+Tap a key again for its next letter; # changes case, * is a space.	Toque a tecla de novo para a próxima letra; # muda caixa, * é espaço.
+Target	Alvo
+Telemetry	Telemetria
+telemetry	telemetria
+Terminal colour	Cor do terminal
+TEST	TESTE
+Test	Teste
+Test card	Cartão teste
+Text	Texto
+Text a phone	SMS p/ fone
+Text only	Só texto
+Text rate	Taxa texto
+The active slot goes to this channel	O slot ativo vai para este canal
+The battery is below the transmit cut-off.	A bateria está abaixo do corte de transmissão.
+The Bluetooth link to the web app.	O link Bluetooth com o app web.
+The broadcast receiver was still playing at key-up. Release PTT, then press it again. (TX-{})	O receptor de rádio ainda tocava ao apertar. Solte o PTT e aperte de novo. (TX-{})
+The calibration, read only. Each value is checked first: it is used only if all of them pass.	A calibração, só leitura. Cada valor é conferido antes: só é usada se todos passarem.
+The calibration, read only:	A calibração, só leitura:
+The capcode's digits. Empty keeps every capcode.	Os dígitos do capcode. Vazio aceita todos.
+The channel's baud: ham paging is 1200.	O baud do canal: pager amador usa 1200.
+The channel, untouched: V/M goes back to it.	O canal, intacto: V/M volta para ele.
+The channels and frequencies themselves, and the range presets.	Os próprios canais e frequências, e as faixas salvas.
+The chip	O chip
+The clock's offset from UTC.	A diferença do relógio para o UTC.
+The crossband repeater is running. Any key on its screen stops it.	A repetidora crossband está ativa. Qualquer tecla na tela dela a para.
+The digipeater path; most use WIDE1-1,WIDE2-1.	O path do digipeater; a maioria usa WIDE1-1,WIDE2-1.
+The factory calibration, read only.	A calibração de fábrica, só leitura.
+The first-boot questions.	As perguntas do primeiro uso.
+The full manual	O manual completo
+The HF VFOs and your channels.	Os VFOs de HF e seus canais.
+The last 10 frequencies. # clears.	As últimas 10 frequências. # apaga.
+The nine shown on an empty message	As nove mostradas numa mensagem vazia
+The pager channel, any baud; OK types it.	O canal do pager, qualquer baud; OK digita.
+The receiver's filter.	O filtro do receptor.
+The receivers sleep between checks: deeper lasts longer, but hears a call later.	Os receptores dormem entre checagens: mais fundo dura mais, ouve chamadas depois.
+The repeater offset in MHz: 7*6 is 7.6. Up makes it +, Down -; OK keeps it.	O offset da repetidora em MHz: 7*6 é 7.6. Cima dá +, Baixo -; OK salva.
+The RX tone is already set. BACK leaves TX as it is.	O tom de RX já está definido. BACK deixa o TX como está.
+The scan's step through the range	O passo da varredura pela faixa
+The timeout ended the last transmission. Release PTT, then press it again.	O tempo limite encerrou a última transmissão. Solte o PTT e aperte de novo.
+The tone that opens squelch. Off: any carrier.	O tom que abre o silenciador. Desl.: qualquer portadora.
+The transmitter is cooling after a long time keyed.	O transmissor esfria após muito tempo transmitindo.
+The VFO's frequency and settings: the channel's take their place.	Frequência e ajustes do VFO: os do canal tomam seu lugar.
+The web app connects by cable or Bluetooth.	O app web conecta por cabo ou Bluetooth.
+Theme	Tema
+Theme, layout, backlight, sounds, power.	Tema, layout, luz de fundo, sons, energia.
+This build of Ferrite has no transmit code.	Esta versão do Cyndaquil não tem código de transmissão.
+This channel is receive only.	Este canal é só recepção.
+This channel's end tone and tail removal.	Tom de fim e remoção de cauda deste canal.
+This may be illegal where you are, and it can interfere with services people rely on.	Isto pode ser ilegal onde você está e pode interferir em serviços essenciais.
+This one only, either way	Só esta, enviada ou recebida
+THIS RADIO BELONGS TO	ESTE RÁDIO PERTENCE A
+This radio has a PIN.	Este rádio tem PIN.
+this scan only	só esta varr.
+This waypoint only; the rest move up	Só este waypoint; os demais sobem
+This waypoint, used when there's no fix	Este waypoint, usado sem posição do GPS
+Thresholds	Limiares
+Thresholds per band.	Limiares por banda.
+tight	fechado
+Time	Hora
+Time on each point.	Tempo em cada ponto.
+Time zone	Fuso horário
+Time zone, clock and units. The GPS sets the time once it has a fix.	Fuso horário, relógio e unidades. O GPS acerta a hora quando tem posição.
+Timeout	Limite
+Timeout, brightness, wake.	Tempo limite, brilho, despertar.
+Timeout, VOX, mic gain, DTMF, callsign, ID.	Tempo limite, VOX, ganho, DTMF, indicativo, ID.
+To	Para
+To allow any band the radio is calibrated for:	Para liberar qualquer banda calibrada:
+To another zone, or none	Para outra zona, ou nenhuma
+To send {}: empty	Envio {}: vazio
+To VFO	Para VFO
+Tone	Tom
+Tone gate	Porta tom
+Tone off · in the event log	Tom desl. · no registro
+Tone search	Busca de tom
+Tone sounding	Tom tocando
+Tones	Tons
+Tones for alerts.	Tons para alertas.
+Tools	Ferramentas
+Tracker on	Tracker lig.
+Traffic	Tráfego
+TRANSMIT	TRANSMITIR
+Transmit	Transmitir
+Transmit beyond the amateur bands.	Transmite fora das bandas de radioamador.
+Transmit here whatever RX is on. OK or * keeps it; BACK keeps the old shift.	Transmite aqui onde estiver o RX. OK ou * salva; BACK mantém o shift antigo.
+Transmit is locked: a calibration or hardware check failed.	TX bloqueado: falhou uma checagem de calibração ou hardware.
+Transmit on slot B	Transmitir no slot B
+Transmit power on this slot. Home: hold 2.	Potência de TX neste slot. Início: segurar 2.
+Transmit stops after this; a beep says so.	A transmissão para após isso; um bipe avisa.
+Transmit when you talk.	Transmite quando você fala.
+Transmit wherever the radio can, not only on your region's amateur bands.	Transmitir onde o rádio puder, não só nas bandas de radioamador da sua região.
+Transmit, active slot	Transmitir, slot ativo
+Tries after the first, until an ack	Tentativas após a primeira, até um ack
+Trigger	Gatilho
+Trim	Ajuste
+Trims	Ajustes
+Truck	Caminhão
+try {}/{}	tent. {}/{}
+Tune	Sintonia
+Tune or step channels	Sintonia ou canais
+Tuned	Sintonizado
+Tuning step.	Passo de sintonia.
+Tuning step: 50, 100 or 200 kHz.	Passo de sintonia: 50, 100 ou 200 kHz.
+Turn on	Ligar
+Turn the GPS off while receiving, transmitting or both.	Desliga o GPS ao receber, transmitir ou ambos.
+Two-tone down	Two-tone desce
+Two-tone up	Two-tone sobe
+TX delay	Atraso TX
+TX level	Nível TX
+TX power	Potência TX
+TX tone	Tom TX
+TX too	TX também
+TX windows	Janelas TX
+Type	Digitar
+Type a new PIN; the old one first.	Digite um novo PIN; o antigo primeiro.
+Type and send DTMF.	Digite e envie DTMF.
+type digits first	digite os dígitos
+Type freq or channel	Digite freq. ou canal
+Type the channel number, then OK.	Digite o número do canal e OK.
+type the digits	digite os dígitos
+Typed {}	Digitado {}
+Typing: T{}	Digitando: T{}
+Typing: {}	Digitando: {}
+UHF TX locked	UHF TX bloq.
+Undo	Desfazer
+Undone	Desfeito
+United Kingdom	Reino Unido
+United States	Estados Unidos
+Units	Unidades
+Unknown SSB patch	Patch SSB desconhecido
+Unlock	Desbloq.
+Unofficial build	Versão não oficial
+Unskip	Não pular
+Until	Até
+Up	Acima
+up	acima
+Up to 12 characters	Até 12 caracteres
+Up to 16 characters	Até 16 caracteres
+Up to 40 characters.	Até 40 caracteres.
+Up to 8 FIPS or CLC codes.	Até 8 códigos FIPS ou CLC.
+Update	Atualização
+Uplink power	Potência uplink
+Uptime	Tempo lig.
+US/CA only	Só EUA/CA
+USB, LSB and CW in HF mode.	USB, LSB e CW no modo HF.
+Use	Usar
+Use as fixed position	Usar como posição fixa
+Use heard	Usar ouvido
+Use it	Usar
+Used when there is no fix.	Usada quando não há fix.
+Used when there is no GPS fix (APRS, Nearby). # clears it.	Usada sem posição do GPS (APRS, Nearby). # apaga.
+Used without GPS.	Usada sem GPS.
+Used: blue GPS, violet BeiDou	Usados: azul GPS, violeta BeiDou
+User trims	Ajustes usuário
+V/M: channel	V/M: canal
+Valid	Válida
+value	valor
+Verified	Conferido
+Version, identity, checks, battery.	Versão, identidade, testes, bateria.
+VFO only	Só VFO
+VFO or channel	VFO ou canal
+VFO set	VFO def.
+VFO to channel	VFO p/ canal
+VFO · Airband	VFO · Banda aérea
+VHF TX locked	VHF TX bloq.
+Views	Vistas
+Voice-operated transmit.	Transmissão acionada pela voz.
+Wait	Aguarde
+Wait after key-up so a repeater opens.	Espera após apertar o PTT para a repetidora abrir.
+Wait before resuming	Espera antes de retomar
+Wake on	Acordar com
+Watch + activity	Watch + atividade
+Watch and scan	Watch e varr.
+Watch off	Watch desl.
+Watch on/off	Watch lig./desl.
+Watch paused	Watch pausado
+Watch, resume, priority, ranges, skips.	Escuta, retomar, prioridade, faixas, pulos.
+Waterfall row	Linha waterfall
+Waypoint marked	Waypoint marcado
+weather	tempo
+WEATHER ALERT	ALERTA DE TEMPO
+Weather alert (SAME)	Alerta de tempo (SAME)
+Weather alerts	Alertas de tempo
+Weather for a place	Tempo de um lugar
+Welcome to Cyndaquil	Bem-vindo ao Cyndaquil
+WFM is broadcast FM, receive only. For {} kHz two-way FM pick FM, for {} kHz NFM.	WFM é rádio FM, só recepção. Para FM bidirecional de {} kHz escolha FM; para {} kHz, NFM.
+WFM on B	WFM no B
+What holding each digit on home does.	O que faz segurar cada dígito no Início.
+What home shows, and the colours.	O que o início mostra, e as cores.
+What home shows.	O que o início mostra.
+What the screens are in: Portuguese or English.	Em que idioma ficam as telas: Português ou English.
+What wakes the screen.	O que acorda a tela.
+When a stopped scan moves on.	Quando uma varredura parada segue.
+When to beacon: manual, timed, smart.	Quando o beacon sai: manual, tempo, smart.
+Where 0 5 3's KISS goes: cable or Bluetooth.	Para onde vai o KISS do 0 5 3: cabo ou Bluetooth.
+Where a stopped scan returns.	Para onde volta uma varredura parada.
+where it rises	onde nasce
+Where you may transmit, and defaults like weather alerts.	Onde você pode transmitir, e padrões como alertas de tempo.
+Which check failed:	Qual checagem falhou:
+Which mode PTT and the page use	O modo que o PTT e a página usam
+Which slots are heard besides the active one.	Quais slots são ouvidos além do ativo.
+WIDE1-1, and your call if chosen.	WIDE1-1, e seu indicativo se escolhido.
+With screen	Com a tela
+with that number	com esse número
+within {} km	até {} km
+Word	Palavra
+Write	Escrever
+Write a message	Escrever mensagem
+write a message	escrever mensagem
+Write cancelled	Gravação cancelada
+Write done	Gravado
+Write this station a message	Mandar mensagem a esta estação
+Writes	Gravações
+Writing	Gravando
+Writing, {} %	Gravando, {} %
+Year, month, day, hour, minute: 202610081430. Local time.	Ano, mês, dia, hora, minuto: 202610081430. Hora local.
+Yes	Sim
+you	você
+You are responsible for every transmission.	Você responde por cada transmissão.
+Your amateur bands and defaults.	Suas bandas de radioamador e padrões.
+Your beacons and who repeated them	Seus beacons e quem os repetiu
+Your broadcast channels: OK plays one.	Seus canais de rádio FM: OK toca um.
+Your callsign	Seu indicativo
+Your callsign, and CW ID.	Seu indicativo, e ID em CW.
+Your map symbol.	Seu símbolo no mapa.
+Your own path, like WIDE2-2: OK types it.	Seu próprio path, como WIDE2-2: OK digita.
+Your stock .BTF	Seu .BTF original
+yours	sua
+Zone	Zona
+Zones	Zonas
+zones and views	zonas e vistas
+Zones, all channels, nearby, recent.	Zonas, todos os canais, próximos, recentes.
+{} % on	{} % lig.
+{} (open)	{} (aberto)
+{} . , ? ! ' / - @ : +   * space	{} . , ? ! ' / - @ : +   * espaço
+{} and {} more	{} e mais {}
+{} bars	{} barras
+{} channels	{} canais
+{} Handheld	Portátil {}
+{} heard	{} ouvidos
+{} hits	{} achados
+{} in view · {} used	{} à vista · {} usados
+{} is {} Hz; any {}-{} Hz	{} é {} Hz; qualquer {}-{} Hz
+{} MHz carries APRS packets; voice blocks them.	{} MHz leva pacotes APRS; a voz os bloqueia.
+{} MHz is outside every band the radio is calibrated for.	{} MHz está fora de toda banda calibrada do rádio.
+{} MHz or {} channels	{} MHz ou {} canais
+{} min ago	há {} min
+{} min pass	pass. {} min
+{} new	{} novos
+{} of {}	{} de {}
+{} of {} KB	{} de {} KB
+{} of {} keys seen	{} de {} teclas vistas
+{} of {} passed	{} de {} passaram
+{} of {} presets	{} de {} presets
+{} passes in {} h	{} passagens em {} h
+{} sent	{} enviados
+{} skipped	{} pulados
+{} skips	{} pulos
+{} to {} digits	{} a {} dígitos
+{} to {} digits.	{} a {} dígitos.
+{} to {} MHz	{} a {} MHz
+{} unread	{} não lidas
+{} used	{} usados
+{} zones · {} ch	{} zonas · {} can.
+{} · Repeaters	{} · Repetidoras
+{}% of {}%	{}% de {}%
+{}-{} per slot	{}-{} por slot
+A few questions, one per page. Each has a default, so OK on every page gives a working radio. OK goes on, BACK goes back, # skips the rest (where you type, # changes the letters).	Algumas perguntas, uma por página. Cada uma tem um padrão, então OK em todas dá um rádio funcionando. OK avança, BACK volta, # pula o resto (onde se digita, # muda as letras).
+A zone of the channels within this range of you, nearest first. Needs a GPS fix or the fixed position (0 6 9).	Zona dos canais neste raio de você, mais próximo antes. Precisa de fix do GPS ou da posição fixa (0 6 9).
+Callers connect to your callsign-SSID at 1200 baud to leave and read mail. Settings come with the packet station.	Quem chama conecta ao seu indicativo-SSID a 1200 baud para deixar e ler correio. As config. vêm com a estação packet.
+Every setting and the PIN, channels, zones, range presets, the home channel, messages, the event log, waypoints. Setup runs again.	Todo ajuste e o PIN, canais, zonas, faixas, o canal de início, mensagens, registro de eventos, waypoints. A configuração inicial volta.
+Ferrite's record of it. It changed since Ferrite first read it: another firmware may have written it.	O registro do Cyndaquil. Mudou desde a primeira leitura do Cyndaquil: outro firmware pode tê-lo gravado.
+Import it from your own stock firmware with the flasher (--ssb-from) or the web app. Without it HF mode has AM only.	Importe do seu firmware original com o flasher (--ssb-from) ou o app web. Sem ele o modo HF só tem AM.
+Live: CPU is the share of the last 10 s the MCU was awake; RAM is the statics and the stack's peak since power-on; Clock is the MCU's speed now and its switches.	Ao vivo: CPU é a parte dos últimos 10 s em que o MCU ficou acordado; RAM é a estática e o pico da pilha desde que ligou; Clock é a velocidade atual do MCU e suas trocas.
+Noise open, ceiling, RSSI open, glitch and hysteresis per band come from the calibration. Editing comes later.	Abertura por ruído, teto, abertura por RSSI, glitch e histerese por banda vêm da calibração. Edição vem depois.
+Packets heard but not decoded (bad checksum) go to the event log, with the sender's best guess. For finding missed packets.	Pacotes ouvidos mas não decodificados (checksum ruim) vão ao registro de eventos, com palpite do remetente. Para achar pacotes perdidos.
+Read only: Ferrite never writes the factory calibration. A failed check locks transmit on every band.	Só leitura: o Cyndaquil nunca grava a calibração de fábrica. Falha num teste bloqueia o TX em todas as bandas.
+When A or B shares C's VHF chip: APRS first gives C long turns and A and B short looks; A·B first gives A and B their usual turns, and C misses more packets.	Quando A ou B divide o chip VHF de C: APRS primeiro dá a C turnos longos e a A e B olhadas curtas; A·B primeiro dá a A e B seus turnos normais, e C perde mais pacotes.
+A on {}, muted	A {}, mudo
+B on {}, muted	B {}, mudo
+C on {}, muted	C {}, mudo

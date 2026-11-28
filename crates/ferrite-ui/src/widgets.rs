@@ -32,6 +32,10 @@ pub fn fit<'a>(s: &'a [u8], f: &Font4, w: i32) -> &'a [u8] {
     if text4_width(s, f) <= w {
         return s;
     }
+    // Cyndaquil: a string drawn in Portuguese is cut in Portuguese (crate::lang::kept holds the translation)
+    let mut tb = crate::lang::Buf::new();
+    let t = if f.rle { s } else { crate::lang::tr(s, &mut tb) };
+    let s: &'a [u8] = if t.as_ptr() == s.as_ptr() { s } else { crate::lang::kept(t) };
     let _raw = crate::lang::Raw::new(); // the pieces as given (a cut string is not one the table has)
     let mut end = 0;
     for i in 1..=s.len() {

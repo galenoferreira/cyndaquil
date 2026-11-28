@@ -78,6 +78,29 @@ impl Default for Buf {
     }
 }
 
+/// Translations [`crate::widgets::fit`] cuts, kept for the caller to draw: a ring of slots, each used once in
+/// turn, so a cut string lives until 16 more are made (a screen draws what it fits at once). The UI is one task.
+struct Ring(core::cell::UnsafeCell<([[u8; 128]; 16], usize)>);
+
+// SAFETY: only the UI task draws (one thread on the radio; one per test on the host, each its own process).
+unsafe impl Sync for Ring {}
+
+static RING: Ring = Ring(core::cell::UnsafeCell::new(([[0; 128]; 16], 0)));
+
+/// `t` copied into the next slot of [`RING`].
+pub(crate) fn kept(t: &[u8]) -> &'static [u8] {
+    // SAFETY: one task (above); the slot written is the oldest, whose string was drawn 16 cuts ago.
+    unsafe {
+        let cell = RING.0.get();
+        let i = (*cell).1;
+        (*cell).1 = (i + 1) % 16;
+        let n = t.len().min(128);
+        let slot = core::ptr::addr_of_mut!((*cell).0[i]) as *mut u8;
+        core::ptr::copy_nonoverlapping(t.as_ptr(), slot, n);
+        core::slice::from_raw_parts(slot, n)
+    }
+}
+
 /// FNV-1a, 32 bits (build.rs hashes the same way).
 fn fnv(b: &[u8]) -> u32 {
     let mut h: u32 = 0x811C_9DC5;
@@ -243,8 +266,8 @@ mod tests {
     #[test]
     fn whole_numbers_and_parts() {
         assert_eq!(pt("Theme"), "Tema");
-        assert_eq!(pt("Level 2"), "N\u{ed}vel 2");
-        assert_eq!(pt("On \u{b7} Theme"), "Ligado \u{b7} Tema");
+        assert_eq!(pt("Every 12 s"), "Cada 12s");
+        assert_eq!(pt("On \u{b7} Theme"), "Lig. \u{b7} Tema");
         assert_eq!(pt("VFO \u{b7} VHF"), "VFO \u{b7} VHF", "nothing to translate");
         assert_eq!(pt("Unknown words"), "Unknown words");
         let _r = Raw::new();
