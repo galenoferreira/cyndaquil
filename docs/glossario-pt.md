@@ -12,6 +12,10 @@ termos, para que a tradução fique igual em todas as telas.
 - **Nomes de teclas não se traduzem**: MENU, OK, BACK, SLOT, V/M, SIDE1, SIDE2, PTT, `*`, `#`.
 - **O jargão de rádio fica em inglês** (lista abaixo), como os radioamadores falam no Brasil.
 - **O terminal pelo cabo, o protocolo do link e os nomes internos das telas ficam em inglês.**
+- **Formas curtas por contexto.** Onde o espaço é menor, uma linha `hint:Texto` (barra de dicas: três pares em
+  224 px) ou `label:Texto` (rótulo de uma tabela cujo valor precisa do espaço) vale só ali; no resto da tela vale a
+  tradução normal. Ex.: `hint:Cancel` → `Sair`, `hint:Hold MENU` → `Seg. MENU`, `label:Scan` → `Varr.`.
+- **Números** juntam pontos e dois-pontos entre dígitos: `7.7 V` e `1:05` são um `{}` só (`{} V`, `faltam {}`).
 
 ## Ficam em inglês
 

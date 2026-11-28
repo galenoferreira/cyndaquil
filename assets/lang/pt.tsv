@@ -120,7 +120,7 @@ Aircraft data report	Dados da aeronave
 Airline	Companhia
 AIS position	Posição AIS
 Alarm	Alarme
-Alarm before it rises	Alarme antes de nascer
+Alarm before it rises	Aviso antes de subir
 Alarm on	Alarme lig.
 Alarm test	Teste alarme
 ALERT	ALERTA
@@ -238,7 +238,7 @@ battery low	bateria fraca
 Battery Save	Econ. bateria
 Battery Save, Low Power Mode.	Economia de bateria, baixo consumo.
 Battery too low	Bateria fraca
-Battery under load {}.{} V	Bateria c/ carga {}.{} V
+Battery under load {} V	Bateria c/ carga {} V
 Battery, temperature, power in the comment.	Bateria, temperatura, potência no comentário.
 Bcn text	Txt bcn
 Beacon after you talk.	Beacon depois que você fala.
@@ -854,7 +854,7 @@ like WIDE{}-{},WIDE{}-{}	ex.: WIDE{}-{},WIDE{}-{}
 like {}	ex.: {}
 LILACSAT-{} · {} passes	LILACSAT-{} · {} pass.
 Line {} of {}	Linha {} de {}
-Line {} of {}, {}:{}{} left	Linha {} de {}, faltam {}:{}{}
+Line {} of {}, {} left	Linha {} de {}, faltam {}
 link closed	link fechado
 Link status	Estado link
 List	Lista
@@ -958,7 +958,7 @@ Motorcycle	Moto
 Move	Mover
 moving	movendo
 moving {}	move {}
-moving {}, {}.{}° a second	move {}, {}.{}° por s
+moving {}, {}° a second	move {}, {}° por s
 Mute packets on the speaker.	Silencia pacotes no alto-falante.
 Mute slot; point	Mudo slot; apontar
 Mute speaker	Silenciar
@@ -2026,8 +2026,8 @@ Zones, all channels, nearby, recent.	Zonas, todos os canais, próximos, recentes
 {}, receiving	{}, recebendo
 {}, waiting for sync	{}, aguardando sync
 {}-{} per slot	{}-{} por slot
-{}:{} UTC, day {}	{}:{} UTC, dia {}
-{}:{}{} left	faltam {}:{}{}
+{} UTC, day {}	{} UTC, dia {}
+{} left	faltam {}
 {}eacon digi'd by {}	{}eacon via {}
 {}°, rises {}	{}°, nasce {}
 A few questions, one per page. Each has a default, so OK on every page gives a working radio. OK goes on, BACK goes back, # skips the rest (where you type, # changes the letters).	Algumas perguntas, uma por página. Cada uma tem um padrão, então OK em todas dá um rádio funcionando. OK avança, BACK volta, # pula o resto (onde se digita, # muda as letras).
@@ -2044,3 +2044,35 @@ When A or B shares C's VHF chip: APRS first gives C long turns and A and B short
 IF FOUND, PLEASE CONTACT	SE ACHAR, CONTATE
 JAMMING ALARM	ALARME INTERFER.
 HOLD	PAUSA
+;; Round 3 (Nov 28, 2026): strings the Portuguese runs still drew in English.
+Reset	Reiniciar
+Repeaters	Repetidoras
+Searching {}	Buscando {}
+Predicting...	Prevendo...
+Link test	Teste do link
+Typing: ABC	Digitando: ABC
+Typing: abc	Digitando: abc
+Typing: 123	Digitando: 123
+;; The hint bar's shorter forms (KEY-9: three key + label pairs in 224 px), used only there and in key lines.
+hint:Hold #	Seg. #
+hint:Hold *	Seg. *
+hint:Hold ABC	Seg. ABC
+hint:Hold BACK	Seg. BACK
+hint:Hold MENU	Seg. MENU
+hint:Hold V/M	Seg. V/M
+hint:Hold {}	Seg. {}
+hint:Cancel	Sair
+hint:Message	Msg.
+hint:Unskip	Volta
+hint:Clear all	Limpar
+hint:Go to	Ir
+hint:Delete	Apaga
+hint:Type	Tecle
+hint:Done	Fim
+hint:Pick	Campo
+hint:Undo	Desfaz
+hint:Send	TX
+hint:Quick	Menu
+hint:Tune	Freq
+;; A table's label shortened where its value needs the room (ferrite_ui::widgets::kv).
+label:Scan	Varr.

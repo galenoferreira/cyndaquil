@@ -101,6 +101,14 @@ pub(crate) fn kept(t: &[u8]) -> &'static [u8] {
     }
 }
 
+/// Whether `s` is a cut [`kept`] made: already in the language, so not looked up again (a Portuguese cut can be an
+/// English word: "Evento" cut to "Event").
+fn is_kept(s: &[u8]) -> bool {
+    let start = RING.0.get() as *const u8 as usize;
+    let p = s.as_ptr() as usize;
+    (start..start + core::mem::size_of::<([[u8; 128]; 16], usize)>()).contains(&p)
+}
+
 /// FNV-1a, 32 bits (build.rs hashes the same way).
 fn fnv(b: &[u8]) -> u32 {
     let mut h: u32 = 0x811C_9DC5;
@@ -188,7 +196,7 @@ const DOT: &[u8] = " \u{b7} ".as_bytes();
 
 /// What `s` draws as in the current language: its Portuguese when there is one, else `s`.
 pub fn tr<'a>(s: &'a [u8], buf: &'a mut Buf) -> &'a [u8] {
-    if LANG.load(Relaxed) != PT || RAW.load(Relaxed) || !s.iter().any(u8::is_ascii_alphabetic) {
+    if LANG.load(Relaxed) != PT || RAW.load(Relaxed) || !s.iter().any(u8::is_ascii_alphabetic) || is_kept(s) {
         return s;
     }
     buf.n = 0;
@@ -233,6 +241,30 @@ pub fn tr<'a>(s: &'a [u8], buf: &'a mut Buf) -> &'a [u8] {
     s
 }
 
+/// What a hint bar's key or label (KEY-9) draws as: the table's shorter hint form first (its row `hint:Cancel`,
+/// where 224 px holds three pairs), else [`tr`].
+pub fn hint<'a>(s: &'a [u8], buf: &'a mut Buf) -> &'a [u8] {
+    within(b"hint:", s, buf)
+}
+
+/// What `s` draws as where room is short: the table's row `<at>s` first (`hint:Cancel`, `label:Scan`), else [`tr`].
+pub fn within<'a>(at: &[u8], s: &'a [u8], buf: &'a mut Buf) -> &'a [u8] {
+    if LANG.load(Relaxed) == PT && !RAW.load(Relaxed) && !is_kept(s) {
+        let mut h: u32 = fnv(at);
+        for &c in s {
+            h ^= c as u32;
+            h = h.wrapping_mul(0x0100_0193);
+        }
+        if let Some(t) = find(h) {
+            buf.n = 0;
+            if buf.push(t) {
+                return &buf.b[..buf.n];
+            }
+        }
+    }
+    tr(s, buf)
+}
+
 /// Strings drawn in Portuguese that the table lacks (host builds): what the simulator's Portuguese run collects
 /// (`FERRITE_LANG=pt`, sim/tests/common) for assets/lang/pt.tsv.
 #[cfg(feature = "std")]
@@ -270,6 +302,17 @@ mod tests {
         assert_eq!(pt("On \u{b7} Theme"), "Lig. \u{b7} Tema");
         assert_eq!(pt("VFO \u{b7} VHF"), "VFO \u{b7} VHF", "nothing to translate");
         assert_eq!(pt("Unknown words"), "Unknown words");
+        set(PT);
+        let mut b = Buf::new();
+        assert_eq!(hint(b"Hold MENU", &mut b), "Seg. MENU".as_bytes(), "the hint bar's shorter form");
+        let mut b = Buf::new();
+        assert_eq!(hint(b"Theme", &mut b), b"Tema", "else the usual");
+        set(EN);
+        set(PT);
+        let cut = kept("Evento".as_bytes()).get(..5).unwrap();
+        let mut b = Buf::new();
+        assert_eq!(tr(cut, &mut b), b"Event", "a cut of a translation is drawn as cut, not translated again");
+        set(EN);
         let _r = Raw::new();
         assert_eq!(pt("Theme"), "Theme", "raw: as given");
     }

@@ -269,7 +269,8 @@ pub struct SimCore {
     last_screen: &'static str,
     last_page: u32,
     /// The theme of the last pass: a new theme redraws everything, as a new screen does (DISP-18, DISP-25).
-    last_theme: u8,
+    /// The theme, and the language above it (Cyndaquil: a new language is a new picture, not a live update).
+    last_theme: u16,
     /// The fake GPS module under the power manager (GPS-26 to GPS-33), when asked for ([`SimCore::gps_model`]).
     gps: Option<crate::fakegps::FakeGps>,
     /// 0 6 1 turned the sample's fix off (GPS-3: the fixed position or none stands in until it is on again).
@@ -724,7 +725,7 @@ impl SimCore {
             if self.watch {
                 let screen = app.screen().name();
                 let page = app.page_shown();
-                let theme = app.settings().theme;
+                let theme = app.settings().theme as u16 | (app.settings().lang as u16) << 8;
                 let live = screen == self.last_screen && page == self.last_page && theme == self.last_theme;
                 let report = self.lcd.fb.end_pass(live);
                 if report.writes > 0 {

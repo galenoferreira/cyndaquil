@@ -299,3 +299,26 @@ fn extend_tx_warning_back_keeps_off() {
     assert!(!t.app.settings().extend_tx);
     assert_eq!(t.screen(), Screen::Home);
 }
+
+/// Cyndaquil: the welcome page asks the language first (Português / English), each in its own language; ▲▼ or
+/// the knob switch it at once (the page redraws in it), OK goes on.
+#[test]
+fn welcome_asks_the_language() {
+    use ferrite_ui::lang::{EN, PT};
+    let mut t = at(0);
+    assert_eq!(t.app.settings().lang, EN, "these tests' default");
+    t.reads("row 0 \"Language\" \"English\" sel");
+    t.tap(Key::Up);
+    assert_eq!(t.app.settings().lang, PT);
+    t.reads("row 0 \"Language\" \"Portuguese\" sel");
+    t.knob(1);
+    assert_eq!(t.app.settings().lang, EN);
+    t.tap(Key::Down);
+    assert_eq!(t.app.settings().lang, PT);
+    t.shows("Portugu");
+    t.shows("English");
+    t.tap(Key::Menu);
+    assert_eq!(page(&t), 1, "OK goes on");
+    assert_eq!(t.app.settings().lang, PT, "kept");
+    t.app.settings_mut().lang = EN;
+}

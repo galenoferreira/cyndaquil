@@ -122,11 +122,14 @@ impl View for Quick {
             // MENU-13: whose settings these are.
             w::badge(lcd, 8, 23, a, true, BG);
             w::field(lcd, 22, 4, 21, 39, 35, b"", const { &w::st(&UI_12, SUB, BG, Align::Left) });
-            // a longer head ("VFO · 1.25 m") moves the frequency right: it has room to spare
-            let hw = ferrite_ui::gfx::text4_width(head.as_bytes(), &UI_12).max(66);
-            w::field(lcd, 26, hw, 21, 39, 35, head.as_bytes(), const { &w::st(&UI_12, SUB, BG, Align::Left) });
+            // a longer head ("VFO · 1.25 m") moves the frequency right: it has room to spare (Cyndaquil: up to the
+            // frequency's own width; "VFO · Banda aérea" is cut first)
             let mut fb = [0u8; 16];
             let n = ferrite_core::freq::format(f, &mut fb);
+            let fw = ferrite_ui::gfx::text4_width(&fb[..n], &UI_12B);
+            let hw = ferrite_ui::gfx::text4_width(head.as_bytes(), &UI_12).max(66).min(174 - fw);
+            let shown = w::fit(head.as_bytes(), &UI_12, hw);
+            w::field(lcd, 26, hw, 21, 39, 35, shown, const { &w::st(&UI_12, SUB, BG, Align::Left) });
             w::field(lcd, 26 + hw, 174 - hw, 21, 39, 35, &fb[..n], const { &w::st(&UI_12B, TEXT, BG, Align::Left) });
             w::field(lcd, 200, 32, 21, 39, 35, m.as_bytes(), const { &w::st(&UI_12, SUB, BG, Align::Right) });
             lcd.fill(0, 40, 240, 1, LINE);

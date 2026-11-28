@@ -523,7 +523,8 @@ fn hint_overflow(t: &mut T) -> Option<std::string::String> {
     let h = t.app.screen().hints(&t.app);
     let items = h.as_slice();
     let total = ferrite_ui::widgets::hint_width(&mut t.fb, items);
-    (items.len() > ferrite_ui::widgets::HINT_MAX || total > 224).then(|| std::format!("{}: {} hints, {} px: {:?}", t.name(), items.len(), total, items))
+    let lang = ferrite_ui::lang::NAMES[ferrite_ui::lang::get() as usize % 2];
+    (items.len() > ferrite_ui::widgets::HINT_MAX || total > 224).then(|| std::format!("{lang} {}: {} hints, {} px: {:?}", t.name(), items.len(), total, items))
 }
 
 /// KEY-9: every screen's hint bar, rendered, fits: each destination in the manual, opened from home, and the
@@ -536,8 +537,11 @@ fn every_hint_bar_fits() {
             bad.insert(why);
         }
     };
-    for d in crate::screens::nav::ALL.iter().chain(crate::screens::nav::MENU0.iter().map(|(_, d)| d)) {
+    // Cyndaquil: in both languages (the Portuguese is longer).
+    for (lang, d) in [ferrite_ui::lang::EN, ferrite_ui::lang::PT].into_iter().flat_map(|l| crate::screens::nav::ALL.iter().chain(crate::screens::nav::MENU0.iter().map(|(_, d)| d)).map(move |d| (l, d))) {
         let mut t = T::new();
+        t.app.settings_mut().lang = lang;
+        t.draw();
         hint_fits(&mut t);
         t.open(*d);
         hint_fits(&mut t);

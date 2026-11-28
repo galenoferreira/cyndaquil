@@ -28,7 +28,8 @@ use ufmt::uwrite;
 /// What a page asks.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Ask {
-    Nothing,
+    /// The welcome, and the language (Cyndaquil).
+    Welcome,
     Callsign,
     Region,
     Owner,
@@ -43,7 +44,7 @@ const PAGES: [(&str, crate::text::Txt, Ask); 8] = [
     (
         "Welcome to Cyndaquil",
         txt!("A few questions, one per page. Each has a default, so OK on every page gives a working radio. OK goes on, BACK goes back, # skips the rest (where you type, # changes the letters)."),
-        Ask::Nothing,
+        Ask::Welcome,
     ),
     (
         "Your callsign",
@@ -77,6 +78,14 @@ const SAVE: [(&str, &str, crate::text::Txt); 4] = [
     ("Level 2", "20 % on", txt!("On 180 ms, off 700 ms: a signal can be heard up to 0.7 s late.")),
     ("Level 3", "18 % on", txt!("On 180 ms, off 800 ms: a signal can be heard up to 0.8 s late.")),
 ];
+/// The welcome page's languages, each in its own words (row 0 Portuguese, row 1 English, as the setting).
+const LANGS: [&str; 2] = ["Portugu\u{ea}s", "English"];
+
+/// The language from the welcome page's row `r` (0 Portuguese, 1 English), from now on.
+fn set_lang(app: &mut App, r: u8) {
+    app.set.lang = if r == 0 { ferrite_ui::lang::PT } else { ferrite_ui::lang::EN };
+}
+
 /// Owner card fields.
 const OWNER: [&str; 3] = ["Name", "Phone", "E-mail"];
 /// Multi-tap letters per digit key (KEY-12); the digit itself comes last.
@@ -150,7 +159,7 @@ impl Setup {
             Ask::Region => REGION_ROWS + 1,
             Ask::Owner if self.flags & CARD != 0 => 4,
             Ask::Owner | Ask::Time => 3,
-            Ask::Look => 2,
+            Ask::Look | Ask::Welcome => 2,
             Ask::BatterySave => 4,
             _ => 1,
         }
@@ -161,6 +170,7 @@ impl Setup {
         match PAGES[page as usize].2 {
             Ask::Region => crate::settings::region_row(app.set.region),
             Ask::BatterySave => app.bsave,
+            Ask::Welcome => (app.set.lang == ferrite_ui::lang::EN) as u8,
             _ => 0,
         }
     }
@@ -282,6 +292,12 @@ impl Setup {
                 0 => s.layout = cyc(s.layout, LAYOUTS.len()),
                 _ => s.theme = cyc(s.theme, THEMES.len()),
             },
+            // The row is the language (setup can open on row 0 whatever the language is).
+            Ask::Welcome => {
+                let r = cyc((app.set.lang == ferrite_ui::lang::EN) as u8, 2);
+                set_lang(app, r);
+                self.with(app, |st| st.row = r);
+            }
             Ask::BatterySave => {
                 let r = cyc(self.row, SAVE.len());
                 app.change(Item::BatterySave, r as i32 - app.bsave as i32);
@@ -326,12 +342,13 @@ impl View for Setup {
         let ask = self.ask();
         let text = matches!(ask, Ask::Callsign | Ask::Owner);
         match (e.key, e.press) {
+            (Key::Up | Key::Down, Short | Repeat) if ask == Ask::Welcome => self.turn(app, 1), // two rows: either way
             (Key::Up | Key::Down, Short | Repeat) if self.rows() > 1 => {
                 let n = self.rows();
                 let row = if e.key == Key::Up { (self.row + n - 1) % n } else { (self.row + 1) % n };
                 self.with(app, |s| (s.row, s.tap_key) = (row, 0));
-                if let (Ask::BatterySave, r) = (ask, row) {
-                    app.change(Item::BatterySave, r as i32 - app.bsave as i32);
+                if ask == Ask::BatterySave {
+                    app.change(Item::BatterySave, row as i32 - app.bsave as i32);
                 }
             }
             (Key::Left, Short | Repeat) if text => self.delete(app),
@@ -410,11 +427,21 @@ impl View for Setup {
             w::field(lcd, 10, 220, 24, 50, 45, head.as_bytes(), const { &w::st(&UI_15B, TEXT, BG, Align::Left) });
             let text = crate::text::load(text); // UPD-22: read when the page is drawn
             if !text.is_empty() && !card {
-                w::wrap(lcd, 10, 220, 50, if ask == Ask::Nothing { 200 } else { 94 }, 63, 15, text.as_bytes(), &UI_12, SUB, BG);
+                w::wrap(lcd, 10, 220, 50, if ask == Ask::Welcome { 204 } else { 94 }, 63, 15, text.as_bytes(), &UI_12, SUB, BG);
             }
         }
         match ask {
-            Ask::Nothing => {}
+            Ask::Welcome => {
+                // Each language in its own words, whatever the UI draws in now.
+                let lang = app.set.lang;
+                for (i, name) in LANGS.iter().enumerate() {
+                    let sel = (lang == ferrite_ui::lang::EN) as usize == i;
+                    if app.dirty(R_ROW + i, Mix::new().h(&sel).h(&lang).get()) {
+                        let _raw = ferrite_ui::lang::Raw::new();
+                        choice(lcd, 222 + 27 * i as i32, 23, name.as_bytes(), b"", sel);
+                    }
+                }
+            }
             Ask::Callsign => {
                 let call = app.set.callsign;
                 let mode = self.flags & DIGITS;
@@ -592,7 +619,7 @@ impl Setup {
     pub(crate) fn shown(self, app: &App, n: u16, row: RowOut) -> (u8, u8, &'static str, Buf<160>) {
         let mut note = Buf::<160>::new();
         match self.ask() {
-            Ask::Nothing => {}
+            Ask::Welcome => row(b"Language", ferrite_ui::lang::NAMES[(app.set.lang == ferrite_ui::lang::EN) as usize].as_bytes(), true),
             Ask::Callsign => row(b"Callsign", app.set.callsign.as_bytes(), true),
             Ask::Region => {
                 for i in 0..REGION_ROWS {

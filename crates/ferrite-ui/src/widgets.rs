@@ -353,8 +353,13 @@ pub fn key_label(lcd: &mut impl Panel, x: i32, baseline: i32, key: &str, label: 
 #[allow(clippy::too_many_arguments)]
 pub fn key_label_in(lcd: &mut impl Panel, x: i32, baseline: i32, key: &str, label: &str, (kc, lc, bg): (u16, u16, u16), draw: bool) -> i32 {
     let (y0, y1) = (baseline - 13, baseline + 4);
+    // Cyndaquil: the hint bar's own (shorter) Portuguese, then drawn as is.
+    let (mut kb, mut lb) = (crate::lang::Buf::new(), crate::lang::Buf::new());
+    let key = crate::lang::hint(key.as_bytes(), &mut kb);
+    let label = crate::lang::hint(label.as_bytes(), &mut lb);
+    let _raw = crate::lang::Raw::new();
     let mut px = x;
-    for part in key.as_bytes().split_inclusive(|&c| (0x18..=0x1b).contains(&c)) {
+    for part in key.split_inclusive(|&c| (0x18..=0x1b).contains(&c)) {
         let (text, arrow) = match part.last() {
             Some(&c) if (0x18..=0x1b).contains(&c) => (&part[..part.len() - 1], Some(c)),
             _ => (part, None),
@@ -377,9 +382,9 @@ pub fn key_label_in(lcd: &mut impl Panel, x: i32, baseline: i32, key: &str, labe
         if draw {
             lcd.fill(px, y0, 4, y1 - y0, bg);
             px += 4;
-            px += lcd.text4_rows(px, baseline, label.as_bytes(), &UI_12, lc, bg, y0, y1);
+            px += lcd.text4_rows(px, baseline, label, &UI_12, lc, bg, y0, y1);
         } else {
-            px += 4 + text4_width(label.as_bytes(), &UI_12);
+            px += 4 + text4_width(label, &UI_12);
         }
     }
     px - x
@@ -716,13 +721,23 @@ pub fn kv(lcd: &mut impl Panel, y: i32, h: i32, st: &KvStyle, label: &[u8], valu
 fn kv_now(lcd: &mut impl Panel, y: i32, h: i32, st: &KvStyle, label: &[u8], value: &[u8], vc: u16, selected: bool) {
     let bg = if selected { BLUE } else { BG };
     let (lc, vc) = if selected { (BLUE_FG, BLUE_FG) } else { (SUB, vc) };
+    // Cyndaquil: a label's shorter Portuguese where the table has one (`label:Scan`), so the value keeps its room
+    let mut lb = crate::lang::Buf::new();
+    let label = crate::lang::within(b"label:", label, &mut lb);
+    let label_w = {
+        let _raw = crate::lang::Raw::new();
+        text4_width(label, &UI_12)
+    };
     // A value against the right edge may use the room a short label leaves (8 px clear of it).
-    let vx = if st.right { (st.vx as i32).min(16 + text4_width(label, &UI_12)) } else { st.vx as i32 };
+    let vx = if st.right { (st.vx as i32).min(16 + label_w) } else { st.vx as i32 };
     let vw = 232 - vx;
     let y1 = y + h - st.line as i32;
     let base = y + if st.base == 0 { h / 2 + 5 } else { st.base as i32 };
     lcd.fill(0, y, 240, y1 - y, bg);
-    lcd.text4_rows(8, base, label, &UI_12, lc, bg, y, y1);
+    {
+        let _raw = crate::lang::Raw::new();
+        lcd.text4_rows(8, base, label, &UI_12, lc, bg, y, y1);
+    }
     let mut v = fit(value, &UI_12, vw);
     // one line: the value cut to it (two: the first full, the second cut)
     #[cfg(feature = "clipcheck")]
@@ -804,6 +819,10 @@ pub fn help_box(lcd: &mut impl Panel, y: i32, h: i32, text: &[u8], path: &[u8]) 
 }
 
 fn help_box_now(lcd: &mut impl Panel, y: i32, h: i32, text: &[u8], path: &[u8]) {
+    // Cyndaquil: translated whole (a greyed row's reason), then cut into lines as is
+    let mut tb = crate::lang::Buf::new();
+    let text = crate::lang::tr(text, &mut tb);
+    let _raw = crate::lang::Raw::new();
     lcd.fill(0, y, 240, h, BG);
     lcd.fill_r(8, y, 224, h, 2, SURFACE);
     let max = 208;
@@ -971,8 +990,9 @@ impl StatusBar {
         let _ = ufmt::uwrite!(count, "{}", self.inbox.min(99));
         // Icons first, in order (SBAR-3): the name gets what is left of the ~90 px (SBAR-5).
         let icons = if self.locked { 14 + gap } else { 0 }
-            + if self.scan { 21 + gap } else { 0 }
-            + if self.watch >= 2 { 14 + gap } else { 0 }
+            // measured as drawn: "SCN" is "VAR" in Portuguese (Cyndaquil)
+            + if self.scan { text4_width(b"SCN", &UI_12) + gap } else { 0 }
+            + if self.watch >= 2 { text4_width(if self.watch >= 3 { b"TW" } else { b"DW" }, &UI_12) + gap } else { 0 }
             + if self.vox { text4_width(b"VOX", &UI_12) + gap } else { 0 }
             + if self.spk { text4_width(b"SPK", &UI_12) + gap } else { 0 }
             + if self.inbox > 0 { 14 + text4_width(count.as_bytes(), &UI_12B) + gap } else { 0 }
