@@ -42,7 +42,8 @@ Todo o resto (slots A/B/C, canais e zonas, APRS, FM, HF, GPS, alertas de tempo, 
 2. Baixe o `cyndaquil-VERSÃO.ffw` em [Releases](https://github.com/galenoferreira/cyndaquil/releases).
 3. No Ferrite Console: **Install › Advanced** (ou Firmware Update), marque **"Allow unsigned files"** e escolha o
    arquivo. Pelo cabo, com o backup: `.venv/bin/python tools/flash.py PORTA cyndaquil-VERSÃO.ffw --backup backup.bin --dev-unsigned`.
-4. O About (MENU 0 9 8) mostra `Cyndaquil VERSÃO` e "Unofficial build".
+4. O About (MENU 0 9 8) mostra a versão do release (por exemplo `v0.9.8-5`) e o commit, ao lado de "Não oficial"
+   ("Unofficial" em inglês).
 
 Voltar ao firmware de fábrica: **Back to stock** no Ferrite Console, com o seu backup.
 

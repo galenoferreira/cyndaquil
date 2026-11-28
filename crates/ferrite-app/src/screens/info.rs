@@ -16,7 +16,6 @@ use crate::keys::{KeyEvent, Press};
 use crate::{App, Screen};
 use ferrite_core::keys::Key;
 use ferrite_core::msg::{CalState, Device};
-use ferrite_core::VERSION;
 use ferrite_ui::assets::*;
 use ferrite_ui::gfx::*;
 use ferrite_ui::panel::Panel;
@@ -109,13 +108,14 @@ fn volts(b: &mut Buf<40>, mv: u16) {
     let _ = uwrite!(b, "{}.{} V", mv / 1000, Zero((mv % 1000 / 10) as u32, 2));
 }
 
-/// SELF-5.1 (decision 466): the version row's label, "Unofficial build" on any build but an official release's.
-const VERSION_LABEL: &str = if ferrite_core::OFFICIAL { "Version" } else { "Unofficial build" };
+/// SELF-5.1 (decision 466): the version row's label, "Unofficial" on any build but an official release's
+/// (Cyndaquil: one word, so the value's version and commit fit beside it).
+const VERSION_LABEL: &str = if ferrite_core::OFFICIAL { "Version" } else { "Unofficial" };
 
 const ABOUT: [InfoRow; 9] = [
     // SELF-5: version and build (the git commit; "+" built from uncommitted changes); SELF-5.1: amber when unofficial.
     (VERSION_LABEL, |_, b| {
-        let _ = uwrite!(b, "{} {}", VERSION, ferrite_core::build());
+        let _ = uwrite!(b, "{} {}", ferrite_core::SHOWN_VERSION, ferrite_core::build());
         if ferrite_core::OFFICIAL { TEXT } else { AMBER }
     }),
     ("MCU", |Ctx { dev: d, .. }, b| {

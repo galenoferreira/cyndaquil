@@ -20,7 +20,6 @@ use ferrite_app::App;
 use ferrite_core::chipid;
 use ferrite_core::keys;
 use ferrite_core::msg::{Device, LiveAll, RadioCmd, Source};
-use ferrite_core::VERSION;
 use ferrite_ui::boot::{self, BootInfo, Check, State};
 use ferrite_ui::gfx::BG;
 
@@ -406,7 +405,7 @@ pub async fn task() {
             }
         }
         let info = BootInfo {
-            version: VERSION,
+            version: ferrite_core::SHOWN_VERSION,
             callsign: set.boot_callsign(),
             line: set.boot_line(),
             owner: None,
@@ -459,7 +458,7 @@ pub async fn task() {
     }
     if checks.iter().any(|c| c.state == State::Fail) {
         // The failed check stays on screen until a key.
-        boot::draw(&mut lcd, &BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &checks, note: None });
+        boot::draw(&mut lcd, &BootInfo { version: ferrite_core::SHOWN_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &checks, note: None });
         while !matches!(INPUT.receive().await, Input::Key(keypad::Event::Press(_))) {}
     }
 
@@ -476,7 +475,7 @@ pub async fn task() {
     // mounts the store: its settings are the defaults, an empty card.
     let failed = checks.iter().any(|c| c.state == State::Fail);
     if let (Some(owner), false, false) = (set.boot_owner(), failed, menu_held) {
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: Some(owner), checks: &checks, note: None };
+        let info = BootInfo { version: ferrite_core::SHOWN_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: Some(owner), checks: &checks, note: None };
         boot::draw(&mut lcd, &info);
         let until = Instant::now() + Duration::from_millis(CARD_MS);
         while let Either::First(i) = select(INPUT.receive(), Timer::at(until)).await {
@@ -521,7 +520,7 @@ pub async fn task() {
                     let failed = checks.iter().any(|c| c.state == State::Fail);
                     let owner = if failed { None } else { set.boot_owner() };
                     let note = Some(b"Installing SSB patch".as_slice());
-                    boot::update(&mut lcd, &BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner, checks: &checks, note });
+                    boot::update(&mut lcd, &BootInfo { version: ferrite_core::SHOWN_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner, checks: &checks, note });
                     install.await
                 }
             };
@@ -1505,9 +1504,9 @@ fn front_key(i: &Input) -> bool {
 fn boot_report(flash: Option<(u32, u32)>, checks: &[Check], key_seen: bool) {
     bringup::linef(|b| {
         if cfg!(feature = "bringup") {
-            let _ = ufmt::uwrite!(b, "Cyndaquil {} bring-up build: nothing is written to the SPI flash", VERSION);
+            let _ = ufmt::uwrite!(b, "Cyndaquil {} bring-up build: nothing is written to the SPI flash", ferrite_core::SHOWN_VERSION);
         } else {
-            let _ = ufmt::uwrite!(b, "Cyndaquil {} {}", VERSION, ferrite_core::build());
+            let _ = ufmt::uwrite!(b, "Cyndaquil {} {}", ferrite_core::SHOWN_VERSION, ferrite_core::build());
             if !ferrite_core::OFFICIAL {
                 b.push(b" (unofficial build)"); // SELF-5.1
             }

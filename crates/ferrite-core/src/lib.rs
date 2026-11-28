@@ -91,6 +91,19 @@ pub mod xb;
 /// Shown on the boot screen and in the link's hello.
 pub const VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
 
+/// Cyndaquil's release on top of [`VERSION`]: its GitHub releases are `v0.9.8-5`, ... Raised with each release.
+macro_rules! cyndaquil_rev {
+    () => {
+        "5"
+    };
+}
+pub const CYNDAQUIL_REV: &str = cyndaquil_rev!();
+
+/// The version people see (boot screen, About, the APRS status, the bring-up log): [`VERSION`] and Cyndaquil's
+/// release, as the GitHub release is tagged. The link's hello and the readback keep [`VERSION`], which Ferrite
+/// Console and the tools read.
+pub const SHOWN_VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"), "-", cyndaquil_rev!());
+
 /// The build (SELF-5): the git commit, short, "+" when built from uncommitted changes (build.rs).
 pub const BUILD: &str = env!("FERRITE_BUILD");
 

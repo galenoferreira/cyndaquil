@@ -1799,7 +1799,7 @@ Unknown SSB patch	Patch SSB desconhecido
 Unknown {:{}X}	Desconh. {:{}X}
 Unlock	Desbloq.
 Unmapped	Sem mapa
-Unofficial build	Versão não oficial
+Unofficial	Não oficial
 Unskip	Não pular
 Until	Até
 Up	Acima
@@ -2076,3 +2076,4 @@ hint:Quick	Menu
 hint:Tune	Freq
 ;; A table's label shortened where its value needs the room (ferrite_ui::widgets::kv).
 label:Scan	Varr.
+label:Battery levels	Níveis bat.

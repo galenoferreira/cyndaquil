@@ -25,7 +25,6 @@ use ferrite_app::{App, Screen as AppScreen};
 use ferrite_core::freq;
 use ferrite_core::keys::Key;
 use ferrite_core::msg::{Device, GpsState};
-use ferrite_core::VERSION;
 use ferrite_ui::boot::{self, BootInfo, Check, State};
 use ferrite_ui::fb::FrameBuffer;
 use ferrite_app::term::{cmd, Sink};
@@ -490,7 +489,7 @@ impl SimCore {
         let set = *self.app.settings();
         ferrite_ui::theme::set(set.theme); // the boot screen in the saved theme (0 7 1)
         ferrite_ui::lang::set(set.lang); // and language (0 7 3 4)
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &CHECKS, note: None };
+        let info = BootInfo { version: ferrite_core::SHOWN_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &CHECKS, note: None };
         // BOOT-18: the logo screen animates as on the radio (no sound: the simulator has no DAC).
         (self.boot_anim, self.boot_card) = (true, false);
         boot::draw_at(&mut self.lcd, &info, 0);
@@ -501,7 +500,7 @@ impl SimCore {
     fn draw_card(&mut self) -> bool {
         let set = *self.app.settings();
         let Some(owner) = set.boot_owner().filter(|_| !self.menu_held()) else { return false };
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: Some(owner), checks: &CHECKS, note: None };
+        let info = BootInfo { version: ferrite_core::SHOWN_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: Some(owner), checks: &CHECKS, note: None };
         boot::draw(&mut self.lcd, &info);
         (self.boot_anim, self.boot_card, self.boot_end) = (false, true, self.now + CARD_MS);
         true
@@ -511,7 +510,7 @@ impl SimCore {
     fn boot_frame(&mut self) {
         let t = self.now.saturating_sub(self.boot_end.saturating_sub(BOOT_MS));
         let set = *self.app.settings();
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &CHECKS, note: None };
+        let info = BootInfo { version: ferrite_core::SHOWN_VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &CHECKS, note: None };
         boot::frame(&mut self.lcd, &info, t);
         self.boot_anim = t < boot::ANIM_MS;
     }

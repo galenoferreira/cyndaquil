@@ -20,7 +20,6 @@ use crate::slot::Item;
 use crate::{App, Screen, MENU_TIMEOUT_MS};
 use ferrite_core::keys::Key;
 use ferrite_core::msg::{CalState, Device, RadioCmd};
-use ferrite_core::VERSION;
 use ferrite_ui::panel::Panel;
 use ferrite_ui::text::Buf;
 use ferrite_ui::widgets::Row;
@@ -833,7 +832,7 @@ pub(crate) fn wired(app: &App, dev: &Device, p: &[u8], b: &mut Buf<24>) -> Optio
             false
         }
         [9, 8] => {
-            b.set(VERSION.as_bytes());
+            b.set(ferrite_core::SHOWN_VERSION.as_bytes());
             false
         }
         [3, 1, 3] => {

@@ -729,7 +729,8 @@ fn kv_now(lcd: &mut impl Panel, y: i32, h: i32, st: &KvStyle, label: &[u8], valu
         text4_width(label, &UI_12)
     };
     // A value against the right edge may use the room a short label leaves (8 px clear of it).
-    let vx = if st.right { (st.vx as i32).min(16 + label_w) } else { st.vx as i32 };
+    // (Cyndaquil: past a long label too, which the value overlapped)
+    let vx = if st.right { 16 + label_w } else { st.vx as i32 };
     let vw = 232 - vx;
     let y1 = y + h - st.line as i32;
     let base = y + if st.base == 0 { h / 2 + 5 } else { st.base as i32 };
