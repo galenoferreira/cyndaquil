@@ -32,6 +32,7 @@ pub fn fit<'a>(s: &'a [u8], f: &Font4, w: i32) -> &'a [u8] {
     if text4_width(s, f) <= w {
         return s;
     }
+    let _raw = crate::lang::Raw::new(); // the pieces as given (a cut string is not one the table has)
     let mut end = 0;
     for i in 1..=s.len() {
         if i == s.len() || s[i] & 0xC0 != 0x80 {
@@ -497,6 +498,10 @@ pub fn progress(lcd: &mut impl Panel, x: i32, y: i32, w: i32, h: i32, pct: u8, c
 #[cfg_attr(feature = "clipcheck", track_caller)]
 pub fn wrap(lcd: &mut impl Panel, x: i32, w: i32, y0: i32, y1: i32, baseline: i32, step: i32, s: &[u8], f: &'static Font4, fg: u16, bg: u16) -> i32 {
     clip_site!();
+    // Cyndaquil: translated whole (crate::lang), then its lines as they are
+    let mut tb = crate::lang::Buf::new();
+    let s = if f.rle { s } else { crate::lang::tr(s, &mut tb) };
+    let _raw = crate::lang::Raw::new();
     let (mut rest, mut base, mut n) = (s, baseline, 0);
     let top = baseline - f.ascent as i32;
     lcd.fill(x, y0, w, top - y0, bg);

@@ -30,6 +30,7 @@ pub mod font4;
 pub mod gfx;
 pub mod home;
 pub mod icon;
+pub mod lang;
 pub mod logo;
 pub mod panel;
 pub mod prof;

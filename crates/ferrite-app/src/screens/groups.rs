@@ -134,7 +134,7 @@ const G6: [Entry; 9] = [
 const G7: [Entry; 10] = [
     Entry(concat!("Theme|Dark|", txtc!("Dark, daylight, night red or cyberpunk."))),
     Entry(concat!("Layout|Watch|", txtc!("What home shows."))),
-    Entry(concat!("Display|Bars|", txtc!("S-meter, power-on message, owner card."))),
+    Entry(concat!("Display|Bars|", txtc!("S-meter, power-on message, owner card, language."))),
     Entry(concat!("Backlight|15 s|", txtc!("Timeout, brightness, wake."))),
     Entry(concat!("Sounds|Beep on|", txtc!("Key beep, volume, alert tones."))),
     Entry(concat!("LEDs|RX, TX, heartbeat|", txtc!("And a flash while the screen is dark."))),
@@ -239,6 +239,7 @@ pub(crate) const SUBS: [((u8, u8), &[Entry]); 22] = [
         Entry(concat!("S-meter|Bars|", txtc!("Bars or dBm."))),
         Entry(concat!("Power-on text|Callsign|", txtc!("Off, callsign or text."))),
         Entry(concat!("Owner card|On|", txtc!("After the logo, 3 s of the owner info (MENU 0 7 0) when it has any; a key skips it."))),
+        Entry(concat!("Language|Portuguese|", txtc!("What the screens are in: Portuguese or English."))),
     ]),
     ((7, 4), &[
         Entry(concat!("Timeout|1 min|", txtc!("Backlight off after this."))),
@@ -492,7 +493,7 @@ pub(crate) fn all_values() -> std::vec::Vec<([u8; 3], std::vec::Vec<std::string:
 /// that change only on the radio: PIN, region, Extend TX), and for most of them all the menu needs. A new
 /// setting is one row here (and its field, default and place in `persist.rs`).
 #[cfg_attr(target_os = "none", link_section = ".slow_rodata")]
-static SETTINGS: [Setting; 100 + cfg!(feature = "bench") as usize] = [
+static SETTINGS: [Setting; 101 + cfg!(feature = "bench") as usize] = [
     field!([1, 1, 0], special),
     field!([1, 2, 0], special),
     field!([1, 3, 0], scan_prio: u8, Kind::Round(SCAN_PRIOS, prio_text), Nothing),
@@ -564,6 +565,7 @@ static SETTINGS: [Setting; 100 + cfg!(feature = "bench") as usize] = [
     field!([7, 3, 1], smeter_dbm: bool, Kind::Flip(&["Bars", "dBm"]), Nothing),
     field!([7, 3, 2], pon: u8, Kind::Pick(&POWER_ON), Nothing),
     field!([7, 3, 3], boot_card: bool, Kind::Flip(&ON_OFF), Nothing),
+    field!([7, 3, 4], lang: u8, Kind::Pick(&ferrite_ui::lang::NAMES), Nothing),
     field!([7, 4, 1], backlight: u8, Kind::Round(BACKLIGHT_TIMES.len() as u8, backlight_text), Nothing),
     field!([7, 4, 2], special),
     field!([7, 4, 3], tx_light: bool, Kind::Flip(&ON_OFF), Nothing),

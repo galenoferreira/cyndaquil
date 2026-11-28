@@ -60,6 +60,11 @@ impl Radio {
         // Pictures and screen text don't change with each commit (SELF-5's build ID reads 0000000).
         ferrite_core::BUILD_FIXED.store(true, core::sync::atomic::Ordering::Relaxed);
         let mut sim = SimCore::with_flash(1, false, stored);
+        // The tests read the screens' English (Cyndaquil: the radio starts in Portuguese). FERRITE_LANG=pt runs
+        // them in Portuguese instead, to collect what the table lacks and what it cuts off (Drop below).
+        if !pt_run() {
+            sim.english();
+        }
         sim.set_clock(1_791_400_000); // a fixed clock: Oct 8, 2026, 19:06 UTC
         sim.log_cmds(true);
         let mut r = Radio { sim, t: 0, rec: None };
@@ -256,12 +261,28 @@ impl Radio {
     }
 }
 
+/// FERRITE_LANG=pt: the Portuguese run (its tests fail where they read English; what counts is what it writes).
+fn pt_run() -> bool {
+    std::env::var("FERRITE_LANG").is_ok_and(|v| v == "pt")
+}
+
 /// No text the radio drew was cut off without a [`ferrite_ui::widgets::fit`] asking for it (ferrite-ui's
 /// `clipcheck`): every journey is also a check of the screens it passes through.
 #[cfg(test)]
 impl Drop for Radio {
     fn drop(&mut self) {
         let clips = ferrite_ui::clipcheck::take();
+        if pt_run() {
+            // target/lang/: one file per test, the strings missed then the text cut off
+            let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/lang");
+            let _ = std::fs::create_dir_all(&dir);
+            let name = std::thread::current().name().unwrap_or("t").replace("::", "-");
+            let mut out = ferrite_ui::lang::take_misses().join("\n");
+            out.push_str("\n=== cut\n");
+            out.push_str(&ferrite_ui::clipcheck::report(&clips));
+            let _ = std::fs::write(dir.join(format!("{name}-{}.txt", std::process::id())), out);
+            return;
+        }
         if !clips.is_empty() && !std::thread::panicking() {
             panic!("text cut off (shorten it, widen its field, or w::fit it when the cut is meant):\n{}", ferrite_ui::clipcheck::report(&clips));
         }

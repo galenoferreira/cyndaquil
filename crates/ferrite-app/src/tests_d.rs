@@ -826,3 +826,26 @@ fn boot_progress_updates_match_a_full_draw() {
         }
     }
 }
+
+/// Cyndaquil: a radio starts in Portuguese; 0 7 3 4 picks English or Portuguese, and the screens draw in it
+/// (ferrite_ui::lang) while their state stays English.
+#[test]
+fn language_setting() {
+    assert_eq!(crate::settings::Settings::SHIPPED_LANG, ferrite_ui::lang::PT);
+    let mut t = T::new();
+    menu0(&mut t, &[7, 3]);
+    for _ in 0..3 {
+        t.tap(Key::Down);
+    }
+    let mut b = Buf::<24>::new();
+    assert_eq!(crate::screens::groups::wired(&t.app, &Device::default(), &[7, 3, 4], &mut b), Some(false), "these tests' default");
+    assert_eq!(b.as_bytes(), b"English");
+    t.knob(-1);
+    assert_eq!(t.app.settings().lang, ferrite_ui::lang::PT);
+    let mut fb = FrameBuffer::new();
+    t.render(&mut fb);
+    assert_eq!(ferrite_ui::lang::get(), ferrite_ui::lang::PT, "drawn in Portuguese from now on");
+    t.knob(1);
+    t.render(&mut fb);
+    assert_eq!(ferrite_ui::lang::get(), ferrite_ui::lang::EN);
+}

@@ -1,0 +1,7 @@
+;; Cyndaquil: the UI in Portuguese (ferrite_ui::lang; the long texts: ferrite-app's text pack).
+;; English<TAB>Portuguese; {} is a number in both. Glossary: docs/glossario-pt.md.
+On	Ligado
+Off	Desligado
+Level {}	Nível {}
+Theme	Tema
+Portuguese	Português

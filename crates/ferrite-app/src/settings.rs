@@ -369,6 +369,9 @@ pub struct Settings {
     /// 0 4 6 Marine DSC: decode DSC calls (channel 70) when APRS doesn't want the decoder; each call into the
     /// event log, a distress alert onto the alert screen.
     pub dsc_rx: bool,
+    /// 0 7 3 4 Language (Cyndaquil): what the screens draw in, [`ferrite_ui::lang`]'s numbers (0 Portuguese, the
+    /// default, 1 English). Stored at the record's end: an older record reads 0, Portuguese.
+    pub lang: u8,
 }
 
 /// 0 7 9's choices, seconds (0 never; MENU-28) and names. 30 s by default.
@@ -622,7 +625,12 @@ impl Settings {
         kiss_via: 2,
         resume_tool: 0,
         dsc_rx: false,
+        lang: if cfg!(test) { ferrite_ui::lang::EN } else { Settings::SHIPPED_LANG },
     };
+
+    /// Cyndaquil: the language a radio starts in, Portuguese. This crate's own tests draw in English (their
+    /// words are the screens' English); the simulator's tests choose theirs.
+    pub const SHIPPED_LANG: u8 = ferrite_ui::lang::PT;
 
     /// Values a stored or linked record may hold out of range, brought back in (load_settings, the link's
     /// settings write). FM AGC (0 2 6 2) is 0-10 and the clock (0 6 6) 0-1; the menu multiplies both in a u8,

@@ -19,10 +19,12 @@ REG, BOLD = "JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf"
 NUM = "FerriteMonoTight-Bold.ttf"  # JetBrains Mono Bold, white space squeezed (tools/tighten.py)
 WORD = "BarlowSemiCondensed-SemiBold.ttf"
 
-# Character sets: English only, and only what the UI draws. A string with a character outside its font's set
+# Character sets: English and Portuguese, and only what the UI draws. A string with a character outside its font's set
 # fails ferrite-ui's and ferrite-app's tests (they check every string literal), so add it here and regenerate.
 ASCII = "".join(chr(c) for c in range(0x20, 0x7F))
-TEXT = ASCII + "\u00b7\u00b0\u00b1"  # the middle dot separates values ("VFO · VHF"), the degree sign bearings ("NE 48°"), plus-minus GPS accuracy ("±5 m"); arrows and marks are drawn shapes
+# Cyndaquil: the letters Portuguese needs (the UI in Portuguese, ferrite_ui::lang), in the 12-15 px fonts only.
+ACCENTS = "\u00c0\u00c1\u00c2\u00c3\u00c7\u00c9\u00ca\u00cd\u00d3\u00d4\u00d5\u00da\u00e0\u00e1\u00e2\u00e3\u00e7\u00e9\u00ea\u00ed\u00f3\u00f4\u00f5\u00fa"
+TEXT = ASCII + ACCENTS + "\u00b7\u00b0\u00b1"  # the middle dot separates values ("VFO · VHF"), the degree sign bearings ("NE 48°"), plus-minus GPS accuracy ("±5 m"); arrows and marks are drawn shapes
 # Channel names (CHAN-31, decision 221): letters, digits, space and a few symbols; every way a name gets in maps
 # to it (ferrite_core::name). The name fonts are cut to it: name_22 also draws the GPS screen's coordinates
 # (GPS-15), so it keeps the degree sign and the seconds' double quote.

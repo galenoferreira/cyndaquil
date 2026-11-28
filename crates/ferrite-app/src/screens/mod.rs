@@ -441,6 +441,12 @@ impl App {
             self.drawn.screen = None;
             self.drawn.sbar = None;
         }
+        if ferrite_ui::lang::get() != self.set.lang {
+            // Cyndaquil: 0 7 3 4 changed (or the settings were loaded): everything again, in the new language.
+            ferrite_ui::lang::set(self.set.lang);
+            self.drawn.screen = None;
+            self.drawn.sbar = None;
+        }
         let id = core::mem::discriminant(&self.screen);
         let cleared = self.drawn.screen != Some(id);
         if cleared {

@@ -488,6 +488,7 @@ impl SimCore {
     fn draw_boot(&mut self) {
         let set = *self.app.settings();
         ferrite_ui::theme::set(set.theme); // the boot screen in the saved theme (0 7 1)
+        ferrite_ui::lang::set(set.lang); // and language (0 7 3 4)
         let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &CHECKS, note: None };
         // BOOT-18: the logo screen animates as on the radio (no sound: the simulator has no DAC).
         (self.boot_anim, self.boot_card) = (true, false);
@@ -1201,6 +1202,15 @@ impl SimCore {
     /// Pixels pushed by the last redraw that drew anything.
     pub fn last_px(&self) -> u64 {
         self.last_px
+    }
+
+    /// Cyndaquil: the screens in English from now on (0 7 3 4), the boot screen too: the simulator's tests, whose
+    /// words are the screens' English. The window starts in the radio's language, Portuguese.
+    pub fn english(&mut self) {
+        self.app.settings_mut().lang = ferrite_ui::lang::EN;
+        if self.booting && !self.off {
+            self.draw_boot();
+        }
     }
 
     /// Cyndaquil: the owner card is up after the logo.

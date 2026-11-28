@@ -65,6 +65,12 @@ pub fn blend(bg: u16, fg: u16, a: u8) -> u16 {
     ((r as u16 >> 3) << 11) | ((g as u16 >> 2) << 5) | (b as u16 >> 3)
 }
 
+/// Cyndaquil: `s` in the UI's language ([`crate::lang`]): the UI fonts only (not run-length encoded); the big fonts
+/// draw names and numbers.
+fn tr<'a>(s: &'a [u8], f: &Font4, buf: &'a mut crate::lang::Buf) -> &'a [u8] {
+    if f.rle { s } else { crate::lang::tr(s, buf) }
+}
+
 /// UTF-8 to code points; a broken sequence gives '?'.
 struct Chars<'a>(&'a [u8]);
 
@@ -114,6 +120,8 @@ fn nib(bits: &[u8], k: usize) -> u8 {
 }
 
 pub fn text4_width(s: &[u8], f: &Font4) -> i32 {
+    let mut tb = crate::lang::Buf::new();
+    let s = tr(s, f, &mut tb);
     Chars(s).map(|c| glyph4(f, c).adv as i32).sum()
 }
 
@@ -138,6 +146,8 @@ fn glyph_cols(f: &Font4, g: &Glyph4) -> Option<(i32, i32)> {
 /// Where the drawn pixels of s start and end, from the pen position: centring on these puts the ink in the
 /// middle, where centring on advances leaves a label a pixel or two off (DISP-19).
 pub fn text4_ink(s: &[u8], f: &Font4) -> Option<(i32, i32)> {
+    let mut tb = crate::lang::Buf::new();
+    let s = tr(s, f, &mut tb);
     let (mut pen, mut ink) = (0, None::<(i32, i32)>);
     for c in Chars(s) {
         let g = glyph4(f, c);
@@ -363,6 +373,9 @@ pub trait Gfx: Panel {
     #[allow(clippy::too_many_arguments)]
     #[doc(hidden)]
     fn text4_rows_at(&mut self, x: i32, baseline: i32, s: &[u8], f: &'static Font4, fg: u16, bg: u16, y0: i32, y1: i32, at: &mut RleAt) -> i32 {
+        let mut tb = crate::lang::Buf::new();
+        let s = tr(s, f, &mut tb);
+        let _raw = crate::lang::Raw::new(); // translated once: the width below is this string's
         let w = text4_width(s, f);
         #[cfg(feature = "clipcheck")]
         if !s.is_empty() && (x < 0 || x + w > W) {
@@ -586,10 +599,11 @@ mod tests {
         let mut fb = FrameBuffer::new();
         assert_eq!(text4_width("\u{20AC}".as_bytes(), &UI_12), text4_width(b"?", &UI_12)); // euro sign: as '?'
         // the cut fonts: ASCII and the middle dot by direct index or search; anything else is missing
-        assert!(UI_12.has(' ') && UI_12.has('~') && UI_12.has('\u{b7}') && !UI_12.has('\u{e9}') && !UI_12.has('\u{20AC}'));
-        assert!(UI_15B.has('W') && UI_15B.has('/') && UI_15B.has('w') && !UI_15B.has('\u{e9}'), "headings font: the text set");
+        // Cyndaquil: Portuguese's accented letters are in the UI fonts (crate::lang), others aren't
+        assert!(UI_12.has(' ') && UI_12.has('~') && UI_12.has('\u{b7}') && UI_12.has('\u{e9}') && !UI_12.has('\u{e8}') && !UI_12.has('\u{20AC}'));
+        assert!(UI_15B.has('W') && UI_15B.has('/') && UI_15B.has('w') && UI_15B.has('\u{e7}') && !UI_15B.has('\u{f1}'), "headings font: the text set");
         assert!(DIG_46.has('7') && !DIG_46.has('A'));
-        assert_eq!(text4_width("\u{e9}t\u{e9}".as_bytes(), &UI_12), 3 * text4_width(b"?", &UI_12)); // 2-byte UTF-8
+        assert_eq!(text4_width("\u{e8}t\u{e8}".as_bytes(), &UI_12), 3 * text4_width(b"?", &UI_12)); // 2-byte UTF-8
         assert_eq!(text4_width(b"\xC3", &UI_12), text4_width(b"?", &UI_12)); // a cut sequence
         assert_eq!(text4_width(b"12", &DIG_46), 2 * text4_width(b"1", &DIG_46), "digits not tabular");
         assert_eq!(text4_width(b"1", &DIG_46), text4_width(b"8", &DIG_46), "digits not tabular");
