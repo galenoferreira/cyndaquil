@@ -102,6 +102,7 @@ fn a_layout_2_chip_waits_for_console() {
     f.mem[0x2_F000..0x2_F040].fill(0x42); // a layout 2 channel record's place
     let before = f.image();
     let mut sim = SimCore::with_flash(1, false, Stored::Image(before.clone()));
+    sim.english(); // its words are the screens' English
     let mut t = 0;
     while t < 6000 {
         t += 20;
