@@ -345,13 +345,19 @@ fn next_help(h: Help) -> Help {
 
 const BACK_ONLY: [(&str, &str); 1] = [("BACK", "Back")];
 
+/// About's note (SELF-10), in English and Portuguese.
+const ABOUT_EN: &str = "Cyndaquil: Galeno Garbe PY2XGX. Ferrite: Copyright 2026 Alex Harvey. PolyForm Noncommercial 1.0.0. Update: hold PF1 + PF2 at power on.";
+const ABOUT_PT: &str = "Cyndaquil: Galeno Garbe PY2XGX. Ferrite: Copyright 2026 Alex Harvey. PolyForm Noncommercial 1.0.0. Atualizar: segure PF1 + PF2 ao ligar.";
+
 pub(crate) fn def(p: Page) -> PageDef {
     match p {
         Page::About => PageDef {
             title: "About",
             rows: &ABOUT,
-            // SELF-10: the licence and the copyright holder, with the update hint.
-            note: Note::Fixed("Copyright 2026 Alex Harvey. Free for any noncommercial use: PolyForm Noncommercial 1.0.0. To update, hold PF1 + PF2 while switching on."),
+            // SELF-10: the licence and the copyright holder, with the update hint, in the MCU's flash (shown with no
+            // text pack too). Cyndaquil: its maintainer first, Ferrite's Required Notice kept (NOTICE.md), in the
+            // UI's language.
+            note: Note::Fixed(if ferrite_ui::lang::get() == ferrite_ui::lang::PT { ABOUT_PT } else { ABOUT_EN }),
             hints: &[(ARROWS_LR, "System"), ("BACK", "Back")], // HELP-1: the page ▶ goes to
         },
         Page::System => PageDef {

@@ -1367,6 +1367,7 @@ fn about_names_the_licence() {
     let n = crate::screens::info::note_text(crate::screens::info::Page::About, crate::screens::info::def(crate::screens::info::Page::About).note);
     let n = n.as_str();
     assert!(n.contains("Copyright 2026 Alex Harvey") && n.contains("PolyForm Noncommercial 1.0.0"), "{n}");
+    assert!(n.contains("Galeno Garbe"), "Cyndaquil's maintainer: {n}");
 }
 
 /// MENU-33, MENU-6.1 (decisions 256, 259): no row says only "setting comes next": Background job, Scan target and the
