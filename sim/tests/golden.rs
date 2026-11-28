@@ -421,3 +421,22 @@ fn acars_matches_its_goldens() {
     failures.extend(check("acars-crc-bad", &r.sim.screen_rgb()));
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// Cyndaquil: MENU 0 7's ten rows (0: Owner info), the owner info's four boxes, and the owner card after the logo.
+#[test]
+fn owner_info_matches_its_goldens() {
+    let mut failures = Vec::new();
+    let mut r = Radio::new();
+    r.run("hold OK; press 7");
+    failures.extend(check("owner-info-menu", &r.sim.screen_rgb()));
+    r.run("press 0");
+    failures.extend(check("owner-info", &r.sim.screen_rgb()));
+    r.run("press DOWN; type 2; wait 1100ms; press DOWN");
+    failures.extend(check("owner-info-typed", &r.sim.screen_rgb()));
+    r.event(Event::PowerSwitch);
+    r.wait(3000);
+    r.event(Event::PowerSwitch);
+    r.wait(2500);
+    failures.extend(check("owner-card-boot", &r.sim.screen_rgb()));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

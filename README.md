@@ -17,6 +17,9 @@ Ferrite project. Issues for this build belong here.*
   azul a amarelo e vermelho, de -130 a -40 dBm) e uma legenda de cores sob a escala. Ligado por padrão.
 - **Marine DSC (MENU 0 4 6)**: com um slot no canal 70 (156,525 MHz), as chamadas DSC entram no event log; um alerta
   de socorro abre a tela **DSC DISTRESS** (natureza, posição, MMSI, hora UTC). Desligado por padrão.
+- **Dados do dono (MENU 0 7 0)**: indicativo, nome, telefone e e-mail, editados no próprio rádio. Depois do logo,
+  o cartão com esses dados aparece por 3 s (qualquer tecla pula), para quem achar o rádio saber de quem é. Liga e
+  desliga em MENU 0 7 3 3; ligado por padrão.
 - **Identidade própria**: nome Cyndaquil no About, no boot, no terminal e no status APRS; ícone próprio no boot.
 - Pequenas correções de documentação e de CI.
 

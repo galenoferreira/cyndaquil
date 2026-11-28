@@ -131,16 +131,18 @@ const G6: [Entry; 9] = [
     Entry(concat!("GPS off during|Never|", txtc!("Turn the GPS off while receiving, transmitting or both."))),
     Entry(concat!("Fixed position|None|", txtc!("Used when there is no fix."))),
 ];
-const G7: [Entry; 9] = [
+const G7: [Entry; 10] = [
     Entry(concat!("Theme|Dark|", txtc!("Dark, daylight, night red or cyberpunk."))),
     Entry(concat!("Layout|Watch|", txtc!("What home shows."))),
-    Entry(concat!("Display|Bars|", txtc!("S-meter, power-on message, boot screen."))),
+    Entry(concat!("Display|Bars|", txtc!("S-meter, power-on message, owner card."))),
     Entry(concat!("Backlight|15 s|", txtc!("Timeout, brightness, wake."))),
     Entry(concat!("Sounds|Beep on|", txtc!("Key beep, volume, alert tones."))),
     Entry(concat!("LEDs|RX, TX, heartbeat|", txtc!("And a flash while the screen is dark."))),
     Entry(concat!("Power saving|Level 1|", txtc!("Battery Save, Low Power Mode."))),
     Entry(concat!("Auto power off|Off|", txtc!("Off after a time without key or signal."))),
     Entry(concat!("Menu timeout|30 s|", txtc!("An idle menu returns home."))),
+    // Cyndaquil: the tenth row, on 0 (MENU 0 7 0).
+    Entry(concat!("Owner info|Empty|", txtc!("Callsign, name, phone and e-mail, shown 3 s after the logo (MENU 0 7 3 3)."))),
 ];
 const G8: [Entry; 8] = [
     Entry(concat!("Timeout|120 s|", txtc!("Transmit stops after this; a beep says so."))),
@@ -236,7 +238,7 @@ pub(crate) const SUBS: [((u8, u8), &[Entry]); 22] = [
     ((7, 3), &[
         Entry(concat!("S-meter|Bars|", txtc!("Bars or dBm."))),
         Entry(concat!("Power-on text|Callsign|", txtc!("Off, callsign or text."))),
-        Entry(concat!("Boot screen|Logo|", txtc!("Logo, or the owner card."))),
+        Entry(concat!("Owner card|On|", txtc!("After the logo, 3 s of the owner info (MENU 0 7 0) when it has any; a key skips it."))),
     ]),
     ((7, 4), &[
         Entry(concat!("Timeout|1 min|", txtc!("Backlight off after this."))),
@@ -326,7 +328,7 @@ impl Group {
 
     /// The highlighted item's path after MENU 0: g, m and (in a list) the item.
     fn path(self, row: u8) -> ([u8; 3], usize) {
-        if self.sub == 0 { ([self.g, row + 1, 0], 2) } else { ([self.g, self.sub, row + 1], 3) }
+        if self.sub == 0 { ([self.g, row_digit(row), 0], 2) } else { ([self.g, self.sub, row_digit(row)], 3) }
     }
 
     fn set_row(self, app: &mut App, row: u8) {
@@ -364,11 +366,21 @@ pub(crate) fn memo(g: u8, sub: u8) -> Option<usize> {
     }
 }
 
+/// A row's number, the digit that opens it: 1-9, then 0 for a tenth row (Cyndaquil: MENU 0 7 0).
+pub(crate) const fn row_digit(row: u8) -> u8 {
+    (row + 1) % 10
+}
+
+/// The row a digit opens: [`row_digit`]'s inverse (0 is the tenth row).
+pub(crate) const fn digit_row(d: u8) -> u8 {
+    (d + 9) % 10
+}
+
 /// The menu item at path `p` (MENU 0 g i, or MENU 0 g s i): its name, its shown value and its help line.
 pub(crate) fn entry_of(p: &[u8]) -> Option<Entry> {
     match *p {
-        [g, i] => items(g, 0).get((i as usize).checked_sub(1)?).copied(),
-        [g, s, i] => items(g, s).get((i as usize).checked_sub(1)?).copied(),
+        [g, i] => items(g, 0).get(digit_row(i) as usize).copied(),
+        [g, s, i] => items(g, s).get(digit_row(i) as usize).copied(),
         _ => None,
     }
 }
@@ -551,7 +563,7 @@ static SETTINGS: [Setting; 100 + cfg!(feature = "bench") as usize] = [
     field!([7, 2, 0], layout: u8, Kind::Pick(&LAYOUTS), Nothing),
     field!([7, 3, 1], smeter_dbm: bool, Kind::Flip(&["Bars", "dBm"]), Nothing),
     field!([7, 3, 2], pon: u8, Kind::Pick(&POWER_ON), Nothing),
-    field!([7, 3, 3], boot_card: bool, Kind::Flip(&BOOT_SCREENS), Nothing),
+    field!([7, 3, 3], boot_card: bool, Kind::Flip(&ON_OFF), Nothing),
     field!([7, 4, 1], backlight: u8, Kind::Round(BACKLIGHT_TIMES.len() as u8, backlight_text), Nothing),
     field!([7, 4, 2], special),
     field!([7, 4, 3], tx_light: bool, Kind::Flip(&ON_OFF), Nothing),
@@ -791,6 +803,16 @@ pub(crate) fn wired(app: &App, dev: &Device, p: &[u8], b: &mut Buf<24>) -> Optio
         [8, 6] | [8, 6, 1] => {
             b.set(if s.callsign.is_empty() { b"Empty".as_slice() } else { s.callsign.as_bytes() });
             !s.callsign.is_empty()
+        }
+        // The owner info: how many of its four fields are filled.
+        [7, 0] => {
+            let n = s.owner_filled();
+            if n == 0 {
+                b.set(b"Empty");
+            } else {
+                let _ = ufmt::uwrite!(b, "{} of 4", n);
+            }
+            n != 0
         }
         [8, 8, 4] => {
             pick(b, &ON_OFF, s.extend_tx as u8);
@@ -1367,9 +1389,9 @@ impl View for Group {
         match (e.key, e.press) {
             (Key::Up, Short | Repeat) => self.set_row(app, (self.row + n - 1) % n),
             (Key::Down, Short | Repeat) => self.set_row(app, (self.row + 1) % n),
-            (Key::Digit(d), Short) if d >= 1 && d <= n => {
-                self.set_row(app, d - 1);
-                let g = Group { row: d - 1, ..self };
+            (Key::Digit(d), Short) if digit_row(d) < n => {
+                self.set_row(app, digit_row(d));
+                let g = Group { row: digit_row(d), ..self };
                 g.open(app, false);
             }
             (Key::Digit(_), Short) => app.show_toast(b"No item", b"with that number", false),
@@ -1484,10 +1506,12 @@ impl Group {
 
     fn draw(self, app: &mut App, lcd: &mut impl Panel, cx: &Cx<impl ChannelStore>) {
         app.new_page(lcd, Mix::new().h(&self.g).h(&self.sub).get());
+        // Ten rows (a 0 row) are 23 px high from y 22, so they end above the help box at 252, as nine of 25 do.
+        let (y0, h) = if self.items().len() > 9 { (22, 23) } else { (23, 25) };
         for i in 0..self.items().len() {
             let (name, v, dot, grey) = self.row(app, cx.dev, cx.store, i as u8);
             let r = Row { num: Some(i as u8 + 1), name: name.as_bytes(), value: v.as_bytes(), dot, selected: i as u8 == self.row, grey };
-            app.menu_row(lcd, i, 23 + 25 * i as i32, 25, &r);
+            app.menu_row(lcd, i, y0 + h * i as i32, h, &r);
         }
         let (path, help) = self.help(app);
         app.help_note(lcd, 252, 44, help, path.as_bytes());
@@ -1524,6 +1548,9 @@ pub(crate) fn open_path(app: &mut App, p: &[u8], name: &str, ok: bool) {
     match p {
         [8, 6, 1] => {
             super::setup::callsign(app);
+        }
+        [7, 0] => {
+            super::setup::owner(app);
         }
         // OK on Text edits it (16 characters); the knob still picks off, callsign or text.
         [7, 3, 2] if ok && app.set.pon == 2 => {
@@ -1592,12 +1619,13 @@ mod shape_tests {
         }
     }
 
-    /// MENU-3: at most 9 items per list, every list on one screen, and a group's third level is the deepest
-    /// (MENU 0 g s i): sub-lists hang only off a group's own rows and have no sub-lists of their own.
+    /// MENU-3: at most 9 items per list (Cyndaquil: a group may have a tenth, on 0, opening a screen, not a
+    /// list), every list on one screen, and a group's third level is the deepest (MENU 0 g s i): sub-lists hang
+    /// only off a group's own rows 1-9 and have no sub-lists of their own.
     #[test]
     fn menu_shape() {
         for (g, items) in GROUP_ITEMS.iter().enumerate() {
-            assert!(!items.is_empty() && items.len() <= 9, "group {} has {} items", g + 1, items.len());
+            assert!(!items.is_empty() && items.len() <= 10, "group {} has {} items", g + 1, items.len());
         }
         for ((g, s), items) in SUBS {
             assert!((1..=9).contains(&g) && (1..=9).contains(&s), "sub-list ({g}, {s})");
@@ -1608,7 +1636,7 @@ mod shape_tests {
         for (i, r) in SETTINGS.iter().enumerate() {
             let p = r.path();
             let list = items(p[0], if p.len() == 3 { p[1] } else { 0 });
-            assert!(p.last().is_some_and(|&x| x >= 1 && x as usize <= list.len()), "{p:?} is not a menu item");
+            assert!(p.last().is_some_and(|&x| (digit_row(x) as usize) < list.len()), "{p:?} is not a menu item");
             assert!(SETTINGS[..i].iter().all(|q| q.path() != p), "{p:?} twice");
         }
         // Each item is "name|value|help": three parts, a name always.

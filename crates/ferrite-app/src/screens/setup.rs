@@ -53,7 +53,7 @@ const PAGES: [(&str, crate::text::Txt, Ask); 8] = [
     ("Region", txt!("Where you may transmit, and defaults like weather alerts."), Ask::Region),
     (
         "Owner card",
-        txt!("Optional. Boot screen (MENU 0 7 3 3) can show it; later, edit it in the web app."),
+        txt!("Optional. Shown 3 s after the logo, so a found radio says whose it is. Later: MENU 0 7 0."),
         Ask::Owner,
     ),
     ("Time", txt!("Time zone, clock and units. The GPS sets the time once it has a fix."), Ask::Time),
@@ -89,6 +89,15 @@ const FIRST: u8 = 1; // first boot: BACK on page 1 does nothing
 const SINGLE: u8 = 2; // one page on its own (the callsign from the menu): OK and BACK return
 const LOWER: u8 = 4; // owner card: lower-case letters
 const DIGITS: u8 = 8; // the digit keys type digits
+const CARD: u8 = 16; // the owner info from the menu (MENU 0 7 0): the owner card with the callsign as row 0
+
+/// The text a row types into.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Field {
+    Callsign,
+    /// The owner card's name (0), phone (1) or e-mail (2).
+    Owner(usize),
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Setup {
@@ -99,6 +108,13 @@ pub struct Setup {
     tap_key: u8,
     tap_n: u8,
     tap_at: u8,
+}
+
+/// The owner info (Cyndaquil, MENU 0 7 0): the owner card page on its own, the callsign first. OK and BACK
+/// return.
+pub(crate) fn owner(app: &mut App) {
+    app.open(super::nav::Dest::Setup);
+    app.screen = Screen::Setup(Setup { flags: SINGLE | CARD, ..Setup::single(3) });
 }
 
 /// The callsign: setup's callsign page on its own (SETUP-5: the same setting; MENU 0 8 6 1, and the fix for a
@@ -132,6 +148,7 @@ impl Setup {
     fn rows(self) -> u8 {
         match self.ask() {
             Ask::Region => REGION_ROWS + 1,
+            Ask::Owner if self.flags & CARD != 0 => 4,
             Ask::Owner | Ask::Time => 3,
             Ask::Look => 2,
             Ask::BatterySave => 4,
@@ -148,9 +165,44 @@ impl Setup {
         }
     }
 
+    /// The text the focused row types into, on a text page.
+    fn field(self) -> Option<Field> {
+        match self.ask() {
+            Ask::Callsign => Some(Field::Callsign),
+            Ask::Owner if self.flags & CARD != 0 => Some(match self.row {
+                0 => Field::Callsign,
+                r => Field::Owner(r as usize - 1),
+            }),
+            Ask::Owner => Some(Field::Owner(self.row as usize % 3)),
+            _ => None,
+        }
+    }
+
+    /// The owner card field drawn at box `i` (the callsign first on the owner info).
+    fn label(self, i: usize) -> &'static str {
+        if self.flags & CARD != 0 {
+            ["Callsign", "Name", "Phone", "E-mail"][i % 4]
+        } else {
+            OWNER[i % 3]
+        }
+    }
+
+    /// Box `i`'s text.
+    fn value(self, app: &App, i: usize) -> crate::settings::Text<20> {
+        match (self.flags & CARD != 0, i) {
+            (true, 0) => {
+                let mut t = crate::settings::Text::<20>::EMPTY;
+                t.set(app.set.callsign.as_bytes());
+                t
+            }
+            (true, i) => app.set.owner[(i - 1) % 3],
+            (false, i) => app.set.owner[i % 3],
+        }
+    }
+
     fn go(self, app: &mut App, page: u8) {
         let row = Setup::first_row(app, page);
-        self.with(app, |s| (s.page, s.row, s.tap_key, s.flags) = (page, row, 0, s.flags & (FIRST | SINGLE)));
+        self.with(app, |s| (s.page, s.row, s.tap_key, s.flags) = (page, row, 0, s.flags & (FIRST | SINGLE | CARD)));
     }
 
     fn finish(self, app: &mut App) {
@@ -165,7 +217,8 @@ impl Setup {
 
     /// A digit on a text page: types it (digits mode) or cycles the key's letters (KEY-12).
     fn tap(self, app: &mut App, d: u8) {
-        let owner = self.ask() == Ask::Owner;
+        let Some(field) = self.field() else { return };
+        let owner = field != Field::Callsign;
         let now = (app.now / 16) as u8;
         let again = self.tap_key == d + 1 && now.wrapping_sub(self.tap_at) as u32 * 16 < TAP_MS;
         let mut set: &[u8] = TAPS[d as usize];
@@ -180,20 +233,20 @@ impl Setup {
         let digits = self.flags & DIGITS != 0;
         let n = if again && !digits { (self.tap_n + 1) % set.len() as u8 } else { 0 };
         let mut c = if digits { b'0' + d } else { set[n as usize] };
-        if self.flags & LOWER != 0 {
+        if owner && self.flags & LOWER != 0 {
             c = c.to_ascii_lowercase();
         }
-        let ok = match (owner, again && !digits) {
-            (false, true) => {
+        let ok = match (field, again && !digits) {
+            (Field::Callsign, true) => {
                 app.set.callsign.set_last(c);
                 true
             }
-            (false, false) => app.set.callsign.push(c),
-            (true, true) => {
-                app.set.owner[self.row as usize % 3].set_last(c);
+            (Field::Callsign, false) => app.set.callsign.push(c),
+            (Field::Owner(i), true) => {
+                app.set.owner[i].set_last(c);
                 true
             }
-            (true, false) => app.set.owner[self.row as usize % 3].push(c),
+            (Field::Owner(i), false) => app.set.owner[i].push(c),
         };
         if ok {
             self.with(app, |s| (s.tap_key, s.tap_n, s.tap_at) = (d + 1, n, now));
@@ -201,10 +254,10 @@ impl Setup {
     }
 
     fn delete(self, app: &mut App) {
-        match self.ask() {
-            Ask::Callsign => app.set.callsign.pop(),
-            Ask::Owner => app.set.owner[self.row as usize % 3].pop(),
-            _ => {}
+        match self.field() {
+            Some(Field::Callsign) => app.set.callsign.pop(),
+            Some(Field::Owner(i)) => app.set.owner[i].pop(),
+            None => {}
         }
         self.with(app, |s| s.tap_key = 0);
     }
@@ -285,20 +338,22 @@ impl View for Setup {
             (Key::Left | Key::Right, Short | Repeat) => self.turn(app, if e.key == Key::Right { 1 } else { -1 }),
             (Key::Digit(d), Short) if text => self.tap(app, d),
             // KEY-12: * (marked _) is the space on the owner card (a callsign has none, SETUP-12).
-            (Key::Star, Short) if ask == Ask::Owner => {
-                let _ = app.set.owner[self.row as usize % 3].push(b' ');
+            (Key::Star, Short) if matches!(self.field(), Some(Field::Owner(_))) => {
+                if let Some(Field::Owner(i)) = self.field() {
+                    let _ = app.set.owner[i].push(b' ');
+                }
                 self.with(app, |s| s.tap_key = 0);
             }
             (Key::Hash, Short) if text => {
                 // KEY-12: # (marked ^) changes the letters: callsign letters / digits; owner card ABC / abc / 123.
-                let next = match (ask, self.flags & (LOWER | DIGITS)) {
-                    (Ask::Callsign, 0) => DIGITS,
-                    (Ask::Callsign, _) => 0,
+                let next = match (self.field(), self.flags & (LOWER | DIGITS)) {
+                    (Some(Field::Callsign), 0 | LOWER) => DIGITS,
+                    (Some(Field::Callsign), _) => 0,
                     (_, 0) => LOWER,
                     (_, LOWER) => DIGITS,
                     _ => 0,
                 };
-                self.with(app, |s| (s.flags, s.tap_key) = (s.flags & (FIRST | SINGLE) | next, 0));
+                self.with(app, |s| (s.flags, s.tap_key) = (s.flags & (FIRST | SINGLE | CARD) | next, 0));
             }
             // OK on a region chooses it and goes on: no region is chosen for you (SETUP-3).
             (Key::Menu, Short) if ask == Ask::Region && self.row < REGION_ROWS => {
@@ -331,11 +386,12 @@ impl View for Setup {
     fn render(self, app: &mut App, lcd: &mut impl Panel, cx: &Cx<impl ChannelStore>) {
         let (page, ask) = (self.page, self.ask());
         let single = self.flags & SINGLE != 0;
-        app.new_page(lcd, Mix::new().h(&page).get());
+        let card = self.flags & CARD != 0;
+        app.new_page(lcd, Mix::new().h(&page).h(&card).get());
         // Top bar: "Setup 2 of 8" and eight dashes, the pages so far in blue.
-        if app.dirty(R_LINE, Mix::new().h(&page).h(&single).get()) {
+        if app.dirty(R_LINE, Mix::new().h(&page).h(&single).h(&card).get()) {
             ferrite_ui::canvas::banded(lcd, 0, 0, 240, 19, BG, |lcd| {
-                let x = 8 + lcd.text4(8, 14, b"Setup", &UI_12B, TEXT, BG);
+                let x = 8 + lcd.text4(8, 14, if card { b"Display" } else { b"Setup" }, &UI_12B, TEXT, BG);
                 if !single {
                     let mut t = Buf::<12>::new();
                     let _ = uwrite!(t, " {} of {}", page + 1, PAGES.len());
@@ -349,10 +405,11 @@ impl View for Setup {
         }
         // Heading and text.
         let (head, text, _) = PAGES[page as usize];
-        if app.dirty(R_TOP, Mix::new().h(&page).get()) {
+        let head = if card { "Owner info" } else { head };
+        if app.dirty(R_TOP, Mix::new().h(&page).h(&card).get()) {
             w::field(lcd, 10, 220, 24, 50, 45, head.as_bytes(), const { &w::st(&UI_15B, TEXT, BG, Align::Left) });
             let text = crate::text::load(text); // UPD-22: read when the page is drawn
-            if !text.is_empty() {
+            if !text.is_empty() && !card {
                 w::wrap(lcd, 10, 220, 50, if ask == Ask::Nothing { 200 } else { 94 }, 63, 15, text.as_bytes(), &UI_12, SUB, BG);
             }
         }
@@ -399,15 +456,17 @@ impl View for Setup {
                 }
             }
             Ask::Owner => {
-                for i in 0..3 {
-                    let v = app.set.owner[i];
+                // The owner info (MENU 0 7 0) has no intro text: its four boxes start under the heading.
+                let (y0, step) = if card { (56, 44) } else { (112, 42) };
+                for i in 0..self.rows() as usize {
+                    let v = self.value(app, i);
                     let f = self.row as usize == i;
                     if app.dirty(R_ROW + i, Mix::new().h(&v).h(&f).get()) {
-                        text_box(lcd, 112 + 42 * i as i32, 38, OWNER[i].as_bytes(), v.as_bytes(), f, false);
+                        text_box(lcd, y0 + step * i as i32, 38, self.label(i).as_bytes(), v.as_bytes(), f, false);
                     }
                 }
                 let mode = self.flags & (LOWER | DIGITS);
-                if app.dirty(R_ROW + 3, Mix::new().h(&mode).get()) {
+                if app.dirty(R_ROW + 4, Mix::new().h(&mode).get()) {
                     let m = ["ABC", "abc", "123"][(mode / 4) as usize];
                     let mut t = Buf::<48>::new();
                     let _ = uwrite!(t, "{} \u{b7} # changes", m);
@@ -469,7 +528,9 @@ impl View for Setup {
     }
 
     fn hints(self, _: &App) -> Hints {
-        if self.flags & SINGLE != 0 {
+        if self.flags & CARD != 0 {
+            Hints::new(&[("OK", "Done"), ("BACK", "Back"), ("#", "Mode")])
+        } else if self.flags & SINGLE != 0 {
             Hints::new(&[("OK", "Done"), ("BACK", "Back")])
         } else if self.page == LAST {
             Hints::new(&[("OK", "Start"), ("BACK", "Previous")])
@@ -541,8 +602,8 @@ impl Setup {
                 row(b"Extend TX", ON_OFF[app.set.extend_tx as usize].as_bytes(), self.row == REGION_ROWS);
             }
             Ask::Owner => {
-                for (i, name) in OWNER.iter().enumerate() {
-                    row(name.as_bytes(), app.set.owner[i].as_bytes(), self.row as usize == i);
+                for i in 0..self.rows() as usize {
+                    row(self.label(i).as_bytes(), self.value(app, i).as_bytes(), self.row as usize == i);
                 }
             }
             Ask::Time => {

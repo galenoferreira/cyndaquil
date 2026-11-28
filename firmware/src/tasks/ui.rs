@@ -66,6 +66,8 @@ impl Sink for Out {
 }
 
 /// The milliseconds the app counts in (wrapping).
+/// Cyndaquil: how long the owner card shows after the logo, ms.
+const CARD_MS: u64 = 3000;
 /// BOOT-18: the boot animation's frame period, ms (30 a second).
 const FRAME_MS: u64 = 33;
 
@@ -370,27 +372,21 @@ pub async fn task() {
     let level = ferrite_app::lights::BRIGHTNESS[set.brightness() as usize - 1]; // 0 7 4 2 from here on
     backlight::set(level);
     backlight::keypad(level);
-    // D13: the owner card instead of the logo when 0 7 3 3 picks it and the card has something on it (BOOT-9).
-    // The bring-up build never mounts the store, so its settings are the defaults: always the logo there.
-    let card = set.boot_owner().is_some();
-    // The logo for at least 1.5 s (the owner card 4 s; any key skips it), until every check has reported (at
-    // most 5 s: a check still pending then counts as failed).
-    let least = Duration::from_millis(if card { 4000 } else { 1500 });
-    let (mut menu_held, mut skip) = (false, false);
+    // The logo for at least 1.5 s, until every check has reported (at most 5 s: a check still pending then counts
+    // as failed). Cyndaquil: the owner card follows it (below), no longer instead of it.
+    let least = Duration::from_millis(1500);
+    let mut menu_held = false;
     // Bring-up: a key pressed during the boot screen opens the key test (the key map isn't trusted yet).
     let mut key_seen = false;
     ferrite_ui::theme::set(set.theme); // the boot screen in the saved theme (0 7 1)
     let start = Instant::now();
     // BOOT-18 (decision 321): the logo screen animates for its first ANIM_MS, about 30 frames a second, redrawing
     // only the logo and the wordmark, the self-test running underneath; the Radio task plays the boot sound timed
-    // from the same start. The owner card stays as it is. The logo shows 1.5 s at least anyway, so the animation
-    // never makes a boot longer.
-    let mut animating = !card;
-    if animating {
-        let _ = RADIO.try_send(RadioCmd::BootSound { at: start.as_millis() as u32 });
-    }
+    // from the same start. The logo shows 1.5 s at least anyway, so the animation never makes a boot longer.
+    let mut animating = true;
+    let _ = RADIO.try_send(RadioCmd::BootSound { at: start.as_millis() as u32 });
     // The boot screen is drawn whole once, then only its progress as checks finish (BOOT-9; a whole redraw per
-    // check flashed the logo on the radio). Whole again only if a failure turns the owner card into the logo.
+    // check flashed the logo on the radio).
     let mut shown: Option<(bool, [u8; 8])> = None;
     loop {
         for (c, s) in checks.iter_mut().zip(&CHECK_STATE) {
@@ -412,7 +408,7 @@ pub async fn task() {
             version: VERSION,
             callsign: set.boot_callsign(),
             line: set.boot_line(),
-            owner: set.boot_owner(),
+            owner: None,
             checks: &checks,
             note: (!note.is_empty()).then_some(note.as_bytes()),
         };
@@ -437,7 +433,7 @@ pub async fn task() {
         shown = Some(now);
         let done = checks.iter().all(|c| c.state != State::Pending);
         let t = start.elapsed();
-        if (done && (t >= least || skip) && !animating) || t >= Duration::from_secs(5) {
+        if (done && t >= least && !animating) || t >= Duration::from_secs(5) {
             break;
         }
         // A frame every 33 ms while animating, on the start's grid (a slow frame skips ahead, never queues up).
@@ -447,10 +443,8 @@ pub async fn task() {
         } else {
             Timer::after_millis(100)
         };
-        if card || cfg!(feature = "bringup") {
-            // Keys while the card shows: any press skips the rest of it; MENU's state still counts (BOOT-14).
+        if cfg!(feature = "bringup") {
             if let Either::First(i) = select(INPUT.receive(), wait).await {
-                skip |= card && front_key(&i);
                 key_seen |= front_key(&i);
                 log_input(&i);
                 menu_state(&i, &mut menu_held);
@@ -474,6 +468,25 @@ pub async fn task() {
         key_seen |= front_key(&i);
         log_input(&i);
         menu_state(&i, &mut menu_held);
+    }
+    // Cyndaquil (D13): after the logo, the owner card for CARD_MS when 0 7 3 3 is on and the card has anything
+    // on it, so a found radio says whose it is. A key skips it (MENU's state still counts, BOOT-14); not after a
+    // failed check, nor with MENU held from power on (the settings reset is wanted). The bring-up build never
+    // mounts the store: its settings are the defaults, an empty card.
+    let failed = checks.iter().any(|c| c.state == State::Fail);
+    if let (Some(owner), false, false) = (set.boot_owner(), failed, menu_held) {
+        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: Some(owner), checks: &checks, note: None };
+        boot::draw(&mut lcd, &info);
+        let until = Instant::now() + Duration::from_millis(CARD_MS);
+        while let Either::First(i) = select(INPUT.receive(), Timer::at(until)).await {
+            let key = front_key(&i);
+            key_seen |= key;
+            log_input(&i);
+            menu_state(&i, &mut menu_held);
+            if key {
+                break;
+            }
+        }
     }
     // BOOT-14.6: MENU still down here may be a tap that skipped the owner card (OK is MENU), its release not in yet:
     // the boot screen ends as soon as its checks are done (ferrite#62: the tap opened the reset prompt). A hold from

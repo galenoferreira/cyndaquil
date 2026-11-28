@@ -588,8 +588,8 @@ fn power_on_reset_before_the_pin() {
     assert_eq!(t.app.screen(), Screen::Home);
 }
 
-/// SETUP-11: setup page 4 writes the owner card (lower case, digits, '@' by multi-tap: KEY-12); MENU 0 7 3 3
-/// turns the boot screen to it (D13), and back to the logo with #.
+/// SETUP-11: setup page 4 writes the owner card (lower case, digits, '@' by multi-tap: KEY-12); it shows after
+/// the logo (Cyndaquil: on by default), MENU 0 7 3 3 turns it off, and # back on.
 #[test]
 fn owner_card_from_setup_to_boot() {
     use ferrite_ui::boot::{self, BootInfo};
@@ -617,20 +617,23 @@ fn owner_card_from_setup_to_boot() {
     }
     let o = t.app.settings().owner;
     assert_eq!((o[0].as_bytes(), o[1].as_bytes(), o[2].as_bytes()), (&b"ab"[..], &b"555"[..], &b"@"[..]));
-    assert!(t.app.settings().boot_owner().is_none(), "the logo until 0 7 3 3 says otherwise");
+    assert!(t.app.settings().boot_owner().is_some(), "on by default once it has something");
     t.tap(Key::Menu); // on to the time page: # is the letters' mode where you type (KEY-12)
     t.tap(Key::Hash); // skip the rest of setup
     t.tap(Key::Menu);
 
-    // 0 7 3 3 toggles the boot screen; the boot screen follows.
+    // 0 7 3 3 turns the card off and on; the card follows.
     menu0(&mut t, &[7, 3]);
     t.tap(Key::Down);
     t.tap(Key::Down);
     t.knob(1);
-    assert!(t.app.settings().boot_card);
+    assert!(!t.app.settings().boot_card);
+    assert!(t.app.settings().boot_owner().is_none(), "off: the logo alone");
     let mut b = Buf::<24>::new();
     assert_eq!(crate::screens::groups::wired(&t.app, &Device::default(), &[7, 3, 3], &mut b), Some(true));
-    assert_eq!(b.as_bytes(), b"Owner card");
+    assert_eq!(b.as_bytes(), b"Off");
+    t.tap(Key::Hash);
+    assert!(t.app.settings().boot_card, "# resets it to on");
     let draw = |s: &crate::settings::Settings| {
         let mut fb = FrameBuffer::new();
         boot::draw(&mut fb, &BootInfo { version: "v0.1.0", callsign: s.boot_callsign(), line: s.boot_line(), owner: s.boot_owner(), checks: &[], note: None });
@@ -639,11 +642,61 @@ fn owner_card_from_setup_to_boot() {
     let fb = draw(t.app.settings());
     assert!(count_px(&fb, 22, 34, |c| c != BG) > 100, "the card's first line");
     assert!(count_px(&fb, 40, 72, |c| c != BG) > 500, "the callsign, large");
-    t.tap(Key::Hash);
-    assert!(!t.app.settings().boot_card, "# resets to the logo");
+    t.knob(1);
+    assert!(!t.app.settings().boot_card);
     let fb = draw(t.app.settings());
     assert_eq!(count_px(&fb, 22, 34, |c| c != BG), 0, "the logo screen: nothing at the top");
     assert!(count_px(&fb, 40, 120, |c| c != BG) > 2000, "the icon");
+}
+
+/// Cyndaquil: MENU 0 7 0 (the tenth row, on 0) edits the owner info: callsign (capitals, SETUP-12), name, phone
+/// and e-mail; OK returns to the menu, which counts the fields filled.
+#[test]
+fn owner_info_from_the_menu() {
+    let mut t = T::new();
+    t.hold(Key::Menu);
+    t.tap(Key::Digit(7));
+    t.tap(Key::Digit(0));
+    assert!(matches!(t.app.screen(), Screen::Setup(Setup { page: 3, row: 0, .. })), "{:?}", t.app.screen());
+    let mut rows = std::vec::Vec::new();
+    if let Screen::Setup(s) = t.app.screen() {
+        s.shown(&t.app, 0, &mut |n, v, f| rows.push((std::string::String::from_utf8_lossy(n).into_owned(), v.to_vec(), f)));
+    }
+    let names: std::vec::Vec<_> = rows.iter().map(|r| r.0.as_str()).collect();
+    assert_eq!(names, ["Callsign", "Name", "Phone", "E-mail"]);
+    t.tap(Key::Hash); // the callsign's letters stay capitals: # is digits there
+    t.tap(Key::Hash);
+    for _ in 0..3 {
+        t.tap(Key::Digit(8)); // T U V
+    }
+    t.wait(1100);
+    t.tap(Key::Hash); // digits
+    t.tap(Key::Digit(7));
+    assert_eq!(t.app.settings().callsign.as_bytes(), b"V7");
+    t.tap(Key::Down); // the name, still in digits
+    t.tap(Key::Hash); // ABC
+    t.tap(Key::Digit(2));
+    t.tap(Key::Star); // a space on the owner card
+    t.tap(Key::Hash); // abc
+    t.tap(Key::Digit(3));
+    assert_eq!(t.app.settings().owner[0].as_bytes(), b"A d");
+    t.tap(Key::Left); // delete
+    assert_eq!(t.app.settings().owner[0].as_bytes(), b"A ");
+    t.tap(Key::Down);
+    t.tap(Key::Hash); // 123
+    t.tap(Key::Digit(5));
+    t.tap(Key::Down);
+    t.tap(Key::Down); // round to the callsign
+    assert!(matches!(t.app.screen(), Screen::Setup(Setup { row: 0, .. })));
+    t.tap(Key::Menu);
+    assert!(matches!(t.app.screen(), Screen::Group(Group { g: 7, sub: 0, row: 9 })), "{:?}", t.app.screen());
+    let mut b = Buf::<24>::new();
+    assert_eq!(crate::screens::groups::wired(&t.app, &Device::default(), &[7, 0], &mut b), Some(true));
+    assert_eq!(b.as_bytes(), b"3 of 4");
+    assert!(t.app.settings().boot_owner().is_some());
+    // The help names it MENU 0 7 0.
+    let (path, _) = crate::screens::groups::Group { g: 7, sub: 0, row: 9 }.help(&t.app);
+    assert_eq!(path.as_bytes(), b"MENU 0 7 0");
 }
 
 /// D13: the owner card is user data. Fields as long as Settings holds, in characters the fonts lack, stay in

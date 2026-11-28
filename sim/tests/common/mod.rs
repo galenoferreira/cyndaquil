@@ -65,8 +65,22 @@ impl Radio {
         let mut r = Radio { sim, t: 0, rec: None };
         #[cfg(test)] // the tests, not the video recorder (tools/promo), which builds this file without clipcheck
         ferrite_ui::clipcheck::start(); // text cut off fails the test (Drop below)
-        r.wait(3000);
+        r.boot(3000);
         r
+    }
+
+    /// `ms` from power on: the boot screen, then the app. Cyndaquil's owner card after the logo is skipped with
+    /// a key as soon as it shows, so a boot takes as long as before it (its own tests watch it).
+    pub fn boot(&mut self, ms: u32) -> &mut Self {
+        let end = self.t + ms;
+        while self.t < end {
+            self.wait(FRAME);
+            if self.sim.owner_card_up() {
+                self.sim.key(Key::Exit, true);
+                self.sim.key(Key::Exit, false);
+            }
+        }
+        self
     }
 
     /// Time passes, a frame at a time.

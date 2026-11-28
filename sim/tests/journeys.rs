@@ -417,7 +417,7 @@ fn power_cycle_keeps_settings() {
     r.event(Event::PowerSwitch);
     r.wait(3000);
     r.event(Event::PowerSwitch);
-    r.wait(4000);
+    r.boot(4000);
     r.expect_screen("Home");
     assert_eq!(r.sim.app().slot(0).freq(), mhz(446) + 10_000);
 }
@@ -603,10 +603,47 @@ fn vfo_fm_survives_slot_switch_and_power_cycle() {
     r.event(Event::PowerSwitch);
     r.wait(3000);
     r.event(Event::PowerSwitch);
-    r.wait(4000);
+    r.boot(4000);
     r.expect_screen("Home");
     assert_eq!(mode(&r), (true, 0), "a power cycle keeps FM");
     assert_eq!(r.sim.app().slot(0).vfo, mhz(145) + 50_000);
     r.run("press RIGHT; wait 300ms; press LEFT; wait 500ms");
     assert_eq!(mode(&r), (true, 1), "a band change brings the band's NFM (NAV-2)");
+}
+
+/// Cyndaquil: after the logo, the owner card (the sample's callsign) for 3 s, then home; a key skips it, and
+/// with MENU 0 7 3 3 off the logo goes straight on.
+#[test]
+fn owner_card_after_the_logo() {
+    let up = |r: &Radio| r.sim.owner_card_up();
+    let cycle = |r: &mut Radio| {
+        r.event(Event::PowerSwitch); // off: saved, then dark
+        r.wait(3000);
+        r.event(Event::PowerSwitch); // on: the boot from here
+    };
+    let mut r = Radio::new();
+    cycle(&mut r);
+    r.wait(1500);
+    assert!(r.sim.booting() && !up(&r), "the logo first");
+    r.wait(700);
+    assert!(up(&r), "then the owner card");
+    r.wait(2500);
+    assert!(up(&r), "for 3 s");
+    r.wait(600);
+    assert!(!r.sim.booting(), "then the app");
+    r.expect_screen("Home");
+    // A key skips it.
+    cycle(&mut r);
+    r.wait(2200);
+    assert!(up(&r));
+    r.sim.key(Key::Exit, true);
+    r.sim.key(Key::Exit, false);
+    r.wait(100);
+    assert!(!r.sim.booting(), "skipped");
+    r.expect_screen("Home");
+    // 0 7 3 3 off: the logo alone.
+    r.sim.app_mut().settings_mut().boot_card = false;
+    cycle(&mut r);
+    r.wait(2200);
+    assert!(!up(&r) && !r.sim.booting(), "no card");
 }

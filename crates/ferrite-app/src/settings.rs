@@ -106,8 +106,6 @@ pub const PIN_MODES: [&str; 3] = ["Off", "At power on", "Power on + unlock"];
 pub const ON_OFF: [&str; 2] = ["Off", "On"];
 /// Power-on message (0 7 3 2): what the logo screen shows under the version (BOOT-9).
 pub const POWER_ON: [&str; 3] = ["Off", "Callsign", "Text"];
-/// Boot screen (0 7 3 3).
-pub const BOOT_SCREENS: [&str; 2] = ["Logo", "Owner card"];
 /// The cable port (0 9 2 3, TERM-2): auto picks from the first bytes; the others force one.
 pub const CABLE_PORTS: [&str; 3] = ["Auto", "Link", "Terminal"]; // KISS on the cable is 0 5 8 alone (decision 386)
 /// 0 5 8's values (KISS-6): which port is the KISS TNC.
@@ -136,10 +134,10 @@ pub const FM_STEPS: [(u16, &str); 3] = [(5, "50 kHz"), (10, "100 kHz"), (20, "20
 pub struct Settings {
     /// 0 8 6 1, capitals (SETUP-12).
     pub callsign: Text<10>,
-    /// The owner card (SETUP-11): name, phone, e-mail. Entered on the radio only in setup page 4, then edited
-    /// in the web app only; shown at boot when [`Settings::boot_card`] is on.
+    /// The owner card (SETUP-11): name, phone, e-mail. Entered in setup page 4 or at MENU 0 7 0 (with the
+    /// callsign), or in the web app; shown after the logo when [`Settings::boot_card`] is on.
     pub owner: [Text<20>; 3],
-    /// 0 7 3 3: the boot screen is the owner card (BOOT_SCREENS[1]), not the logo.
+    /// 0 7 3 3 (Cyndaquil): after the logo, the owner card for 3 s when it has anything on it.
     pub boot_card: bool,
     /// 0 7 3 2: the boot screen's line under the logo, an index into [`POWER_ON`] (BOOT-9), and its text.
     pub pon: u8,
@@ -509,7 +507,7 @@ impl Settings {
     pub const DEFAULT: Settings = Settings {
         callsign: Text::EMPTY,
         owner: [Text::EMPTY; 3],
-        boot_card: false,
+        boot_card: true,
         pon: 1,
         pon_text: Text::EMPTY,
         region: 0,
@@ -779,12 +777,16 @@ impl Settings {
         (!t.is_empty()).then_some(*t)
     }
 
-    /// The owner card for the boot screen: Some when 0 7 3 3 is "Owner card" and the card has something on it
-    /// (a callsign, name, phone or e-mail); else None, and the boot screen shows the logo.
+    /// The owner card shown after the logo: Some when 0 7 3 3 is on and the card has something on it (a
+    /// callsign, name, phone or e-mail); else None, and the boot goes on from the logo.
     pub fn boot_owner(&self) -> Option<Owner<'_>> {
         let [name, phone, email] = &self.owner;
-        let any = !self.callsign.is_empty() || self.owner.iter().any(|t| !t.is_empty());
-        (self.boot_card && any).then(|| Owner { name: name.as_bytes(), phone: phone.as_bytes(), email: email.as_bytes() })
+        (self.boot_card && self.owner_filled() > 0).then(|| Owner { name: name.as_bytes(), phone: phone.as_bytes(), email: email.as_bytes() })
+    }
+
+    /// How many of the owner info's four fields (MENU 0 7 0: callsign, name, phone, e-mail) have something.
+    pub fn owner_filled(&self) -> u8 {
+        !self.callsign.is_empty() as u8 + self.owner.iter().filter(|t| !t.is_empty()).count() as u8
     }
 
     /// SAME alerts are on: the setting, in a region that has them.

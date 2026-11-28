@@ -50,6 +50,8 @@ pub const MAX_SCALE: usize = 2;
 
 /// How long the boot screen shows (ms), and how long "Saving..." shows before the radio goes dark.
 const BOOT_MS: u32 = 2000;
+/// Cyndaquil: the owner card after the logo, as the firmware's CARD_MS.
+const CARD_MS: u32 = 3000;
 const SAVE_MS: u32 = 1500;
 
 /// The frame buffer, plus a record of what each redraw touched, and the text on the screen now (for the
@@ -226,6 +228,8 @@ pub struct SimCore {
     boot_end: u32,
     /// BOOT-18: the boot animation still has frames to draw (the logo screen; the owner card stays still).
     boot_anim: bool,
+    /// Cyndaquil: the owner card is up after the logo (until `boot_end`; a key ends it).
+    boot_card: bool,
     off_at: Option<u32>,
     off: bool,
     // Parts held by the keyboard and by the mouse; the knob half last clicked and until when it shows; PTT.
@@ -419,6 +423,7 @@ impl SimCore {
             booting: true,
             boot_end: BOOT_MS,
             boot_anim: false,
+            boot_card: false,
             off_at: None,
             off: false,
             kb_held: Vec::new(),
@@ -479,25 +484,32 @@ impl SimCore {
         }
     }
 
-    /// The boot screen from the app's settings, as the firmware draws it: the owner card if 0 7 3 3 says so.
+    /// The boot screen from the app's settings, as the firmware draws it: the logo (the owner card follows it).
     fn draw_boot(&mut self) {
         let set = *self.app.settings();
         ferrite_ui::theme::set(set.theme); // the boot screen in the saved theme (0 7 1)
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: set.boot_owner(), checks: &CHECKS, note: None };
+        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &CHECKS, note: None };
         // BOOT-18: the logo screen animates as on the radio (no sound: the simulator has no DAC).
-        self.boot_anim = !boot::shows_card(&info);
-        if self.boot_anim {
-            boot::draw_at(&mut self.lcd, &info, 0);
-        } else {
-            boot::draw(&mut self.lcd, &info);
-        }
+        (self.boot_anim, self.boot_card) = (true, false);
+        boot::draw_at(&mut self.lcd, &info, 0);
+    }
+
+    /// Cyndaquil: after the logo, the owner card for CARD_MS when 0 7 3 3 is on and it has anything (not with
+    /// MENU held: the settings reset is wanted). Whether it is up now.
+    fn draw_card(&mut self) -> bool {
+        let set = *self.app.settings();
+        let Some(owner) = set.boot_owner().filter(|_| !self.menu_held()) else { return false };
+        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: Some(owner), checks: &CHECKS, note: None };
+        boot::draw(&mut self.lcd, &info);
+        (self.boot_anim, self.boot_card, self.boot_end) = (false, true, self.now + CARD_MS);
+        true
     }
 
     /// BOOT-18: the boot animation's frame for now, the last one the still screen.
     fn boot_frame(&mut self) {
         let t = self.now.saturating_sub(self.boot_end.saturating_sub(BOOT_MS));
         let set = *self.app.settings();
-        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: set.boot_owner(), checks: &CHECKS, note: None };
+        let info = BootInfo { version: VERSION, callsign: set.boot_callsign(), line: set.boot_line(), owner: None, checks: &CHECKS, note: None };
         boot::frame(&mut self.lcd, &info, t);
         self.boot_anim = t < boot::ANIM_MS;
     }
@@ -559,13 +571,15 @@ impl SimCore {
         if self.booting && !self.off && self.boot_anim {
             self.boot_frame();
         }
-        if self.booting && !self.off && now > self.boot_end {
+        if self.booting && !self.off && now > self.boot_end && (self.boot_card || !self.draw_card()) {
+            // MENU held from power on skips the owner card (above); one pressed on the card skipped it (BOOT-14.6).
+            let card = std::mem::take(&mut self.boot_card);
             self.booting = false;
             // As the firmware does: setup on a first boot (BOOT-12); MENU held through the boot screen: the
             // settings reset (PIN-6, BOOT-14); else the PIN if one is set, then the tool open at power off (BOOT-19).
             if self.store.first_boot() {
                 self.app.first_boot();
-            } else if self.menu_held() {
+            } else if self.menu_held() && !card {
                 self.app.power_on_reset();
             } else {
                 self.app.power_on(true);
@@ -813,6 +827,8 @@ impl SimCore {
             }
             if self.live() {
                 self.app.key_down(key, self.now, &*self.store);
+            } else if self.boot_card && !self.off && !matches!(key, Key::Ptt(_)) {
+                self.boot_end = self.now; // a key skips the owner card
             }
         } else {
             if let Some(i) = part {
@@ -1187,6 +1203,11 @@ impl SimCore {
         self.last_px
     }
 
+    /// Cyndaquil: the owner card is up after the logo.
+    pub fn owner_card_up(&self) -> bool {
+        self.booting && self.boot_card && !self.off
+    }
+
     /// Booting or off: the app is not running.
     pub fn booting(&self) -> bool {
         self.booting
@@ -1455,18 +1476,18 @@ mod tests {
     #[test]
     fn the_flash_keeps_settings_through_the_power_switch_and_the_image() {
         let mut s = SimCore::new(1, false);
-        run(&mut s, 0, 2500);
+        run(&mut s, 0, 5500); // the logo, then the sample's owner card
         assert_eq!(s.screen_name(), "Home");
         assert!(s.store.count() > 10, "the sample's channels are in the flash");
         s.event(Event::Layout);
-        run(&mut s, 2520, 5000); // saved 2 s after the change
+        run(&mut s, 5520, 8000); // saved 2 s after the change
         let layout = s.app.settings().layout;
         assert_eq!(layout, 1);
         s.event(Event::PowerSwitch);
-        run(&mut s, 5020, 7000);
+        run(&mut s, 8020, 10000);
         assert_eq!(s.screen_name(), "Off");
         s.event(Event::PowerSwitch);
-        run(&mut s, 7020, 9500);
+        run(&mut s, 10020, 15500);
         assert_eq!(s.screen_name(), "Home");
         assert_eq!(s.app.settings().layout, layout, "kept through the power switch");
         assert_eq!(s.app.slot(1).ch.map(|c| c.num), Some(11), "B still on Club repeater");
