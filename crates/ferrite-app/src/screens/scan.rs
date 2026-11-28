@@ -358,9 +358,18 @@ impl View for Scan {
             target.push(b"Zone ");
             target.push(cx.store.zone_label(sl.zone, b"?", b"?").as_bytes()); // "Local" for Local (CHAN-34)
             let z = app.radio.zones;
-            if z != 0 {
-                for d in (0..10).filter(|d| z & 1 << d != 0) {
-                    let _ = uwrite!(target, " +{}", d);
+            // the zones added, their digits after one "+" ("Zone Repeaters +0123"), past four how many ("+9 zones"):
+            // one "+" each overflowed the row with four (Cyndaquil)
+            match z.count_ones() {
+                0 => {}
+                1..=4 => {
+                    target.push(b" +");
+                    for d in (0..10).filter(|d| z & 1 << d != 0) {
+                        let _ = uwrite!(target, "{}", d);
+                    }
+                }
+                n => {
+                    let _ = uwrite!(target, " +{} zones", n);
                 }
             }
             let n = app.zlen(cx.store, sl.zone);

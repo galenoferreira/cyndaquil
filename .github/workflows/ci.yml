@@ -1,8 +1,7 @@
 name: ci
-# Paused: CI moves to the local Forgejo (Oct 22, 2026). The digital modes are in digimodes/ now, so no token is
-# needed. To run it here again, restore the triggers:
-#   on: [push, pull_request]
-on: workflow_dispatch
+# Ferrite paused this (its CI moved to a local Forgejo, Oct 22, 2026); Cyndaquil runs it on GitHub again
+# (Nov 28, 2026): every push and pull request, and by hand.
+on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest

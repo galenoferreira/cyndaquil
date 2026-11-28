@@ -7,6 +7,7 @@
 //!
 //! The screens' state, the UI readback's names and the link stay English: only what is drawn changes.
 
+#[cfg(not(any(test, feature = "std")))]
 use core::sync::atomic::{AtomicBool, AtomicU8, Ordering::Relaxed};
 
 include!(concat!(env!("OUT_DIR"), "/lang_pt.rs"));
@@ -18,17 +19,48 @@ pub const EN: u8 = 1;
 /// "Português" in Portuguese. The terminal and the link stay ASCII.
 pub const NAMES: [&str; 2] = ["Portuguese", "English"];
 
+// The radio: one UI task, plain statics. The host: one per thread, as `cargo test` runs tests side by side in one
+// process (each test its own radio and language).
+#[cfg(not(any(test, feature = "std")))]
 static LANG: AtomicU8 = AtomicU8::new(EN);
 /// Set while a widget draws pieces of a string it translated whole ([`Raw`]).
+#[cfg(not(any(test, feature = "std")))]
 static RAW: AtomicBool = AtomicBool::new(false);
+
+#[cfg(any(test, feature = "std"))]
+std::thread_local! {
+    static LANG_T: core::cell::Cell<u8> = const { core::cell::Cell::new(EN) };
+    static RAW_T: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+    static RING_T: &'static Ring = std::boxed::Box::leak(std::boxed::Box::new(Ring::new()));
+}
 
 /// The language from now on ([`PT`] or [`EN`]; anything else is English).
 pub fn set(l: u8) {
+    #[cfg(not(any(test, feature = "std")))]
     LANG.store(l, Relaxed);
+    #[cfg(any(test, feature = "std"))]
+    LANG_T.with(|c| c.set(l));
 }
 
 pub fn get() -> u8 {
-    LANG.load(Relaxed)
+    #[cfg(not(any(test, feature = "std")))]
+    return LANG.load(Relaxed);
+    #[cfg(any(test, feature = "std"))]
+    return LANG_T.with(|c| c.get());
+}
+
+fn raw() -> bool {
+    #[cfg(not(any(test, feature = "std")))]
+    return RAW.load(Relaxed);
+    #[cfg(any(test, feature = "std"))]
+    return RAW_T.with(|c| c.get());
+}
+
+fn raw_swap(on: bool) -> bool {
+    #[cfg(not(any(test, feature = "std")))]
+    return RAW.swap(on, Relaxed);
+    #[cfg(any(test, feature = "std"))]
+    return RAW_T.with(|c| c.replace(on));
 }
 
 /// While it lives, strings draw as given: a widget drawing the pieces (lines, a cut) of a string it translated
@@ -37,7 +69,7 @@ pub struct Raw(bool);
 
 impl Raw {
     pub fn new() -> Raw {
-        Raw(RAW.swap(true, Relaxed))
+        Raw(raw_swap(true))
     }
 }
 
@@ -49,7 +81,7 @@ impl Default for Raw {
 
 impl Drop for Raw {
     fn drop(&mut self) {
-        RAW.store(self.0, Relaxed);
+        raw_swap(self.0);
     }
 }
 
@@ -82,16 +114,31 @@ impl Default for Buf {
 /// turn, so a cut string lives until 16 more are made (a screen draws what it fits at once). The UI is one task.
 struct Ring(core::cell::UnsafeCell<([[u8; 128]; 16], usize)>);
 
-// SAFETY: only the UI task draws (one thread on the radio; one per test on the host, each its own process).
+// SAFETY: only the UI task draws (one thread on the radio; on the host each thread has its own ring).
 unsafe impl Sync for Ring {}
 
-static RING: Ring = Ring(core::cell::UnsafeCell::new(([[0; 128]; 16], 0)));
+impl Ring {
+    const fn new() -> Ring {
+        Ring(core::cell::UnsafeCell::new(([[0; 128]; 16], 0)))
+    }
+}
 
-/// `t` copied into the next slot of [`RING`].
+#[cfg(not(any(test, feature = "std")))]
+static RING: Ring = Ring::new();
+
+/// This thread's ring.
+fn ring() -> &'static Ring {
+    #[cfg(not(any(test, feature = "std")))]
+    return &RING;
+    #[cfg(any(test, feature = "std"))]
+    return RING_T.with(|r| *r);
+}
+
+/// `t` copied into the next slot of this thread's ring ([`ring`]).
 pub(crate) fn kept(t: &[u8]) -> &'static [u8] {
     // SAFETY: one task (above); the slot written is the oldest, whose string was drawn 16 cuts ago.
     unsafe {
-        let cell = RING.0.get();
+        let cell = ring().0.get();
         let i = (*cell).1;
         (*cell).1 = (i + 1) % 16;
         let n = t.len().min(128);
@@ -104,7 +151,7 @@ pub(crate) fn kept(t: &[u8]) -> &'static [u8] {
 /// Whether `s` is a cut [`kept`] made: already in the language, so not looked up again (a Portuguese cut can be an
 /// English word: "Evento" cut to "Event").
 fn is_kept(s: &[u8]) -> bool {
-    let start = RING.0.get() as *const u8 as usize;
+    let start = ring().0.get() as *const u8 as usize;
     let p = s.as_ptr() as usize;
     (start..start + core::mem::size_of::<([[u8; 128]; 16], usize)>()).contains(&p)
 }
@@ -196,7 +243,7 @@ const DOT: &[u8] = " \u{b7} ".as_bytes();
 
 /// What `s` draws as in the current language: its Portuguese when there is one, else `s`.
 pub fn tr<'a>(s: &'a [u8], buf: &'a mut Buf) -> &'a [u8] {
-    if LANG.load(Relaxed) != PT || RAW.load(Relaxed) || !s.iter().any(u8::is_ascii_alphabetic) || is_kept(s) {
+    if get() != PT || raw() || !s.iter().any(u8::is_ascii_alphabetic) || is_kept(s) {
         return s;
     }
     buf.n = 0;
@@ -249,7 +296,7 @@ pub fn hint<'a>(s: &'a [u8], buf: &'a mut Buf) -> &'a [u8] {
 
 /// What `s` draws as where room is short: the table's row `<at>s` first (`hint:Cancel`, `label:Scan`), else [`tr`].
 pub fn within<'a>(at: &[u8], s: &'a [u8], buf: &'a mut Buf) -> &'a [u8] {
-    if LANG.load(Relaxed) == PT && !RAW.load(Relaxed) && !is_kept(s) {
+    if get() == PT && !raw() && !is_kept(s) {
         let mut h: u32 = fnv(at);
         for &c in s {
             h ^= c as u32;

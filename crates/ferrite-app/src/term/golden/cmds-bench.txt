@@ -759,13 +759,14 @@
   | set 0 3 1 2 25 kHz                # Step
   | set 0 3 1 3 10.0 ms               # Sweep speed
   | set 0 3 1 4 Off                   # Trigger
-  | set 0 3 1 5 Off                   # Waterfall row
+  | set 0 3 1 5 On                    # Waterfall row
   | set 0 4 2 2 Off                   # Decode
   | set 0 4 2 3 439.987               # Frequency
   | set 0 4 2 4 None                  # Capcode filter
   | set 0 4 2 5 1200                  # Speed
   | set 0 4 3 On                      # DTMF decode
   | set 0 4 4 On                      # Popups
+  | set 0 4 6 Off                     # Marine DSC
   | set 0 5 3 Off                     # APRS mode
   | set 0 5 4 144.390                 # Frequency
   | set 0 5 5 1 7 Handheld            # SSID
@@ -802,7 +803,8 @@
   | set 0 7 2 Watch                   # Layout
   | set 0 7 3 1 Bars                  # S-meter
   | set 0 7 3 2 Callsign              # Power-on text
-  | set 0 7 3 3 Logo                  # Boot screen
+  | set 0 7 3 3 On                    # Owner card
+  | set 0 7 3 4 English               # Language
   | set 0 7 4 1 1 min                 # Timeout
   | set 0 7 4 2 3                     # Brightness
   | set 0 7 4 3 On                    # On transmit
@@ -1022,13 +1024,14 @@
   | set 0 3 1 2 25 kHz                # Step
   | set 0 3 1 3 10.0 ms               # Sweep speed
   | set 0 3 1 4 Off                   # Trigger
-  | set 0 3 1 5 Off                   # Waterfall row
+  | set 0 3 1 5 On                    # Waterfall row
   | set 0 4 2 2 Off                   # Decode
   | set 0 4 2 3 439.987               # Frequency
   | set 0 4 2 4 None                  # Capcode filter
   | set 0 4 2 5 1200                  # Speed
   | set 0 4 3 On                      # DTMF decode
   | set 0 4 4 On                      # Popups
+  | set 0 4 6 Off                     # Marine DSC
   | set 0 5 3 Off                     # APRS mode
   | set 0 5 4 144.390                 # Frequency
   | set 0 5 5 1 7 Handheld            # SSID
@@ -1065,7 +1068,8 @@
   | set 0 7 2 Watch                   # Layout
   | set 0 7 3 1 Bars                  # S-meter
   | set 0 7 3 2 Callsign              # Power-on text
-  | set 0 7 3 3 Logo                  # Boot screen
+  | set 0 7 3 3 On                    # Owner card
+  | set 0 7 3 4 English               # Language
   | set 0 7 4 1 1 min                 # Timeout
   | set 0 7 4 2 7                     # Brightness
   | set 0 7 4 3 On                    # On transmit

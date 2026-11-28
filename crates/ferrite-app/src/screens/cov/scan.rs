@@ -131,6 +131,17 @@ fn channel_scan_as_drawn() {
     t.tap(Key::Digit(3));
     assert_eq!(t.toast(), "Zone 3 added / ");
     t.shows(&std::format!("Zone {zname} +3"));
+    // four or more added: one "+", the digits after it, whole on the row (each with its "+" was cut)
+    for d in [5, 7, 9] {
+        t.tap(Key::Digit(d));
+    }
+    t.shows(&std::format!("Zone {zname} +3579"));
+    t.tap(Key::Digit(1));
+    t.shows(&std::format!("Zone {zname} +5 zones"));
+    t.tap(Key::Digit(1));
+    for d in [5, 7, 9] {
+        t.tap(Key::Digit(d));
+    }
     t.tap(Key::Digit(3));
     assert_eq!(t.toast(), "Zone 3 removed / ");
     stop_on(&mut t, a, ch.rx, -60);
